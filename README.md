@@ -16,13 +16,8 @@ Open each notebook with its own folder as the working directory. Run the setup c
 - [08 - Classification](08-weekly-project-classification/08-weekly-project-classification.ipynb)
 - [09 - Visual Odometry](09-weekly-project-visual-odometry/09-weekly-project-visual-odometry.ipynb)
 
-The Week 09 main exercise uses the included `data/` folder. The optional challenge requires a separate sequence. Its final code cell uses the original author's local paths for `bigleft` and `bigright`.
+The Week 09 main exercise uses the included `data/` folder. The optional challenge requires a separate sequence. Its final code cell uses local paths for `bigleft` and `bigright`.
 
 ## Final project
 
 [Tracking the Husky A200](final-project/README.md) lists the project brief, datasets and run order. Open the [tracking notebook](final-project/final-project.ipynb), [approach tests](final-project/final-project-approach-tests.ipynb) or [worked example](study-book/final-project.md).
-
-## File and notebook conventions
-
-- Use two-digit numbers for weekly projects and hyphenated names. The final project uses `final-project` without a number. Keep the existing spelling of `3D`. The main notebook matches its folder name. Add a descriptive suffix for a second notebook. Preserve the supplied dataset names.
-- Use one `#` title and `##` for major sections. Use `###` for steps and `####` for subdivisions of a step.

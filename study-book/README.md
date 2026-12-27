@@ -26,14 +26,6 @@ Use **Ctrl+F** to find a method in the table. Open **Worked example** to jump to
 - **Images.** A grayscale array has shape `(h, w)` and a colour array `(h, w, 3)`. NumPy indexes `[y, x]`. OpenCV takes points as `(x, y)` and sizes as `(w, h)`. Convert `cv2.imread` colour output from BGR to RGB for Matplotlib. For standard OpenCV 8-bit HSV, hue runs from 0 to 179 and saturation and value from 0 to 255.
 - **Figures.** Exercise plots illustrate recorded runs. Concept diagrams use sample images or synthetic inputs.
 
-## Interpreting the results
-
-The recorded checks for chapters 01–09 were mostly numerical, with interactive OpenCV and Open3D windows disabled. PLY checks used Open3D. A successful run alone cannot confirm visual correctness. Some formulas in the slides were images, so the notation here may differ.
-
-- **Data-dependent settings.** Revisit colour limits, disparity range, detection thresholds and motion noise for new images or videos. Samples, random initialisation and RANSAC can change the results of registration and clustering.
-- **Version differences.** The original exercises used `mutual_filter=True` and `create_mobius` with Open3D 0.19, `ndimage.convolve1d` with SciPy, and `tvec[0, 0]` to extract a scalar from a NumPy column vector.
-- **Unresolved measurements.** Compare [map densities](05-point-cloud-registration.md#exercise-2-icp-and-reconstruction) using the same frame interval and voxel size. The [first 14 odometry frames](09-visual-odometry.md#weekly-project-09-stereo-visual-odometry) still show a discrepancy with the reference poses. The [Husky tests](final-project.md#tests-without-ground-truth) rely on a scale assumption and selected visual checks.
-
 ## Further reading
 
 - R. Szeliski, *Computer Vision: Algorithms and Applications*, 2nd edition, 2022.
