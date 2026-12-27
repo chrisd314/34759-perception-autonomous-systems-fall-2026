@@ -1,12 +1,10 @@
-# Chapter 9 · Visual odometry
+# Chapter 09 - Visual Odometry
 
-**Sources**
-- Class 9 lecture, *Visual Odometry*: [31392-PAS-17-Visual_Odometry2025_split.pdf](../Class_9_visual_odom/31392-PAS-17-Visual_Odometry2025_split.pdf), cited as **L9 s.N** (slide N = PDF page N).
-- [Exercise 1](../Class_9_visual_odom/Day%2017%20Exercises/Exercise%201.ipynb) and the [Weekly Project](../Class_9_weekly_project/Day%2018%20weekly%20project/weekly%20project.ipynb).
-- Functions and terms: [reference.md](reference.md). This chapter builds on [optical flow in chapter 2](02_feature_detection.md#optical-flow), the [camera model and the essential matrix in chapter 4](04_calibration_and_epipolar.md), and [ICP and Kabsch in chapter 5](05_point_cloud_registration.md).
+[Study book](README.md) · [Functions and terms](reference.md) · [Weekly project 09 notebook](../09-weekly-project-visual-odometry/09-weekly-project-visual-odometry.ipynb)
 
-**Contents**
-1. [What visual odometry is](#what-visual-odometry-is)
+## Contents
+
+1. [Overview](#overview)
 2. [Orientation](#orientation)
 3. [Tracking motion in the image](#tracking-motion-in-the-image)
 4. [Relative pose from 3-D to 3-D](#relative-pose-from-3-d-to-3-d)
@@ -16,13 +14,14 @@
 8. [Drift and bundle adjustment](#drift-and-bundle-adjustment)
 9. [Visual-inertial odometry](#visual-inertial-odometry)
 10. [Exercise 1: 3-D to 2-D visual odometry](#exercise-1-3-d-to-2-d-visual-odometry)
-11. [Weekly Project: stereo visual odometry](#weekly-project-stereo-visual-odometry)
+11. [Weekly project 09 (stereo visual odometry)](#weekly-project-09-stereo-visual-odometry)
 12. [When it fails](#when-it-fails)
 13. [Key takeaways](#key-takeaways)
+14. [Sources](#sources)
 
 ---
 
-## What visual odometry is
+## Overview
 
 **Visual odometry (VO)** uses cameras to estimate the pose (position and orientation) of a mobile system, by observing the apparent motion of the static world (L9 s.4). It assumes a static world in which only the mobile system moves. It was proposed as an alternative to wheel odometry, and its accuracy over reasonable trajectories is about 1 %. Its estimates are usually combined with other sensors: GPS, IMU, laser or wheel odometry (L9 s.5).
 
@@ -65,10 +64,10 @@ A pose contains a rotation, and there are several ways to write one down (L9 s.8
 
 Points have to be followed from frame to frame. There are two main approaches (L9 s.9):
 
-- **Feature based.** Compute features in both images and match them ([chapter 2](02_feature_detection.md#matching)). Or compute features, and then do block matching around the initial point when the motion is small.
+- **Feature based.** Compute features in both images and match them ([chapter 2](02-feature-detection.md#matching)). Or compute features, and then do block matching around the initial point when the motion is small.
 - **Optical flow.** Estimate the apparent motion directly.
 
-**Optical flow** (L9 s.10–12), as in [chapter 2](02_feature_detection.md#optical-flow), starts from a pixel keeping its brightness when it moves a small distance, and expands that to first order:
+**Optical flow** (L9 s.10–12), as in [chapter 2](02-feature-detection.md#optical-flow), starts from a pixel keeping its brightness when it moves a small distance, and expands that to first order:
 
 $$I(x, y, t) = I(x + dx, y + dy, t + dt) \quad\Rightarrow\quad I_x u + I_y v + I_t = 0$$
 
@@ -78,7 +77,7 @@ One equation with two unknowns is a line in the (u, v) plane, so the problem is 
 
 ## Relative pose from 3-D to 3-D
 
-Both frames are given as 3-D points, as from a stereo or RGB-D camera (L9 s.14). This is the 3-D registration of [chapter 5](05_point_cloud_registration.md): PCA, SVD with RANSAC, ICP, or a combination of them. With correspondences, a rigid transformation fitted by RANSAC from 3 points minimises
+Both frames are given as 3-D points, as from a stereo or RGB-D camera (L9 s.14). This is the 3-D registration of [chapter 5](05-point-cloud-registration.md): PCA, SVD with RANSAC, ICP, or a combination of them. With correspondences, a rigid transformation fitted by RANSAC from 3 points minimises
 
 $$\sum_i \left\| \mathbf{X}_i^{k-1} - (R\,\mathbf{X}_i^{k} + t) \right\|^2$$
 
@@ -102,7 +101,7 @@ These reduce to 2 quadratic equations with 2 unknowns, which give up to 4 soluti
 
 ## Relative pose from 2-D to 2-D
 
-Both frames are given as 2-D image coordinates (L9 s.16–18). The relation is the [essential matrix of chapter 4](04_calibration_and_epipolar.md#the-essential-matrix), E = [t]× R. The minimal solution uses **5 point correspondences**, and the solution minimises the reprojection error of the corresponding points. The slide asks why 5 and leaves it open. The reason: a pose has 6 degrees of freedom, but the scale of t can't be observed from two images, which leaves 3 for the rotation and 2 for the direction of t.
+Both frames are given as 2-D image coordinates (L9 s.16–18). The relation is the [essential matrix of chapter 4](04-calibration-and-epipolar.md#the-essential-matrix), E = [t]× R. The minimal solution uses **5 point correspondences**, and the solution minimises the reprojection error of the corresponding points. The slide asks why 5 and leaves it open. The reason: a pose has 6 degrees of freedom, but the scale of t can't be observed from two images, which leaves 3 for the rotation and 2 for the direction of t.
 
 **The scale problem** (L9 s.18). E is defined only up to scale, so t is too: the direction of the motion is known, but not its length. The length has to come from somewhere else, such as a known distance between frames, known 3-D points, or another sensor.
 
@@ -123,7 +122,7 @@ The direction agrees to within about 1.6°, but the 2-D to 2-D length is always 
 
 The slides ask three questions (L9 s.22) and give no answers in their text. The answers below were written for this book.
 
-**Why are 2-D to 2-D and 3-D to 2-D better than 3-D to 3-D?** 3-D to 3-D minimises distances between triangulated 3-D points. The triangulation error grows quickly with distance (Z² Δd / (fB), [chapter 3](03_stereo_vision.md#depth-from-disparity)), so far points add large errors. The other two minimise the reprojection error in the image, which is what the camera actually measures, with about the same noise for near and far points.
+**Why are 2-D to 2-D and 3-D to 2-D better than 3-D to 3-D?** 3-D to 3-D minimises distances between triangulated 3-D points. The triangulation error grows quickly with distance (Z² Δd / (fB), [chapter 3](03-stereo-vision.md#depth-from-disparity)), so far points add large errors. The other two minimise the reprojection error in the image, which is what the camera actually measures, with about the same noise for near and far points.
 
 **Why is stereo VO better even with 2-D to 2-D?** A stereo pair has a known baseline, so the scale can be recovered in every frame, and an error in scale doesn't accumulate. Points can also be triangulated within one time step, so the camera doesn't have to move first.
 
@@ -139,14 +138,14 @@ $$C_n = T_n T_{n-1} \cdots T_1 C_0$$
 
 Each $T_k$ has a small error, and each pose is built on the previous one, so the errors accumulate. An error in rotation is especially harmful, because it turns all of the later path.
 
-![Simulated paths that drift apart, and the error against the step number](figures/class9/concept_drift.png)
-*Fig. 1. A simulation with 1 % error in each step's length and 0.05° in each step's rotation. The median error is 0.11 after 35 units of path, 0.37 after 105, and 1.01 after 210: it grows faster than the path. The [weekly project](#weekly-project-stereo-visual-odometry) measures this on real footage.*
+![Simulated paths that drift apart, and the error against the step number](figures/09/concept_drift.png)
+*Fig. 1. A simulation with 1 % error in each step's length and 0.05° in each step's rotation. The median error is 0.11 after 35 units of path, 0.37 after 105, and 1.01 after 210: it grows faster than the path. The [weekly project](#weekly-project-09-stereo-visual-odometry) measures this on real footage.*
 
 **Windowed bundle adjustment** (L9 s.25) optimises over several frames. It is like pose optimisation, but it also optimises the 3-D points:
 
 $$\min_{C_k,\,\mathbf{X}_i} \sum_{k,i} \left\| \mathbf{p}_i^k - \pi(C_{k-1} \mathbf{X}_i) \right\|^2$$
 
-Levenberg–Marquardt can be used to solve it, the same method that refines the [calibration in chapter 4](04_calibration_and_epipolar.md#calibration-with-a-planar-pattern). So as not to get stuck in a local minimum, the starting values must be close to the minimum, and that is what the frame-to-frame VO provides.
+Levenberg–Marquardt can be used to solve it, the same method that refines the [calibration in chapter 4](04-calibration-and-epipolar.md#calibration-with-a-planar-pattern). So as not to get stuck in a local minimum, the starting values must be close to the minimum, and that is what the frame-to-frame VO provides.
 
 ---
 
@@ -158,12 +157,12 @@ Other sensors can improve the accuracy: an IMU, a compass, GPS or a laser (L9 s.
 
 **Why an IMU gives the absolute scale** (L9 s.26, 28). A single moving camera measures the 3-D geometry and the motion only up to an unknown scale, since project(p) = project(s·p) for any scale s and point p. An IMU measures accelerations in real units, and it makes gravity observable, so metric scale and the direction of gravity can be recovered.
 
-**The state of the filter** (L9 s.28) holds the 6-DoF pose of the IMU, its velocity, and the biases of the accelerometer and the gyroscope. The filter is of the [Kalman type from chapter 7](07_state_estimation.md#nonlinear-models-ekf-and-ukf), in one of two forms, depending on how the visual information is integrated (L9 s.27, 29). The slide text names the two and lists the examples; the definitions in the table are the usual ones:
+**The state of the filter** (L9 s.28) holds the 6-DoF pose of the IMU, its velocity, and the biases of the accelerometer and the gyroscope. The filter is of the [Kalman type from chapter 7](07-state-estimation.md#nonlinear-models-ekf-and-ukf), in one of two forms, depending on how the visual information is integrated (L9 s.27, 29). The slide text names the two and lists the examples; the definitions in the table are the usual ones:
 
 | | Loosely coupled | Tightly coupled |
 |---|---|---|
 | Vision enters as | an already estimated pose, as one more measurement | the image measurements themselves, in the same estimator as the IMU |
-| Examples | VINS-Mono, SVO+MSF | MSCKF, OKVIS, ROVIO |
+| Examples | SVO+MSF | [VINS-Mono](https://arxiv.org/abs/1708.03852), MSCKF, OKVIS, ROVIO |
 
 ---
 
@@ -181,7 +180,7 @@ The exercise follows Algorithm 3 of the notebook, VO from 3-D to 2-D corresponde
 
 The files already contain steps 1, 2.1 and 2.4: six images and, for each step, the 3-D landmarks with their 2-D positions in the previous image. The exercise is steps 2.2 and 2.3.
 
-![Top view of the landmarks and the camera positions](figures/class9/concept_scene.png)
+![Top view of the landmarks and the camera positions](figures/09/concept_scene.png)
 *Fig. 2. Top view of the landmarks and the five estimated camera positions. Landmarks with z above 60 or |x| above 40 are left out. Half of all landmarks have z below 23, and the path itself is under 3 units long.*
 
 **1a: tracking.** Lucas–Kanade on a pyramid, `cv2.calcOpticalFlowPyrLK`, was used to find the points of the previous image in the next one.
@@ -197,7 +196,7 @@ next_points = next_points[found]
 
 The same mask is applied to all three arrays, because the i-th world point must stay paired with the i-th image point. Between 4 and 42 of about 600 points are lost in each step. Without this filter the estimated position changes by up to 0.023.
 
-![The tracked points of one frame, with inliers and outliers](figures/class9/concept_tracking.png)
+![The tracked points of one frame, with inliers and outliers](figures/09/concept_tracking.png)
 *Fig. 3. Frame 3: each line shows how far a tracked point moved since frame 2 (10 px on average). Of the 573 tracked points, 554 are inliers of the PnP step and 19 are outliers.*
 
 **1b: the pose.** PnP inside RANSAC, `cv2.solvePnPRansac`, was used to obtain the pose from the 3-D landmarks and the tracked 2-D points.
@@ -212,7 +211,7 @@ rvec = -rvec                    # orientation of the camera in the world: the in
 
 The result maps a world point into the camera: $X_c = R X_w + t$. The camera centre is where $X_c = 0$, so $C = -R^\top t$. `None` means no lens distortion. A point is an inlier if it reprojects within 8 px, the default.
 
-![Reprojection errors of one step, and the effect of wrong matches with and without RANSAC](figures/class9/concept_reprojection.png)
+![Reprojection errors of one step, and the effect of wrong matches with and without RANSAC](figures/09/concept_reprojection.png)
 *Fig. 4. Left: in step 3, almost all points lie well under the threshold (inliers: mean 0.76 px; outliers: median 13 px). Right: a share of the image points was replaced by random positions, measured for this book only. The error is the distance from the position that RANSAC gives on the unchanged data. PnP on all points is already 0.32 away without any change, and about 37 away with 10 % wrong matches. PnP with RANSAC stays near 0.01 up to 60 % wrong matches, and reaches 0.53 at 70 %.*
 
 | Step | Points | Tracked | Inliers | Mean error of the inliers [px] | Mean motion in the image [px] |
@@ -239,14 +238,14 @@ The positions agree with the hint to within 0.000001. The rotations have the sam
 
 **1c: the direction.** The difference between the last and the first position gives the direction.
 
-![The camera path from above](figures/class9/ex1_1c_path.png)
+![The camera path from above](figures/09/ex1_1c_path.png)
 *Fig. 5. Cell 1c: the camera position, from above, with equal axes.*
 
-The camera moved almost straight along +z: 2.83 units in z, against −0.05 in x and −0.04 in y, which is 1.2° from the z axis. In the camera convention z points forward, x right and y down, so it moved straight ahead, with a very slight drift to the left and up. It turned about 1° in total. The estimated steps are 0.68, 0.70, 0.72 and 0.73 per frame, and the [weekly project](#weekly-project-stereo-visual-odometry) compares these same frames with the true poses.
+The camera moved almost straight along +z: 2.83 units in z, against −0.05 in x and −0.04 in y, which is 1.2° from the z axis. In the camera convention z points forward, x right and y down, so it moved straight ahead, with a very slight drift to the left and up. It turned about 1° in total. The estimated steps are 0.68, 0.70, 0.72 and 0.73 per frame, and the [weekly project](#weekly-project-09-stereo-visual-odometry) compares these same frames with the true poses.
 
 ---
 
-## Weekly Project: stereo visual odometry
+## Weekly project 09 (stereo visual odometry)
 
 **The task:** complete Algorithm 3 on 101 stereo frames, and compare the path with the true poses in `00.txt`. Here all the steps are implemented, including the ones the exercise's files provided. The first frames are the exercise's images, and the units are metres.
 
@@ -254,7 +253,7 @@ The camera moved almost straight along +z: 2.83 units in z, against −0.05 in x
 
 | Algorithm 3 | Method | Function |
 |---|---|---|
-| 1.1–1.3: first 3-D points | SIFT and the [ratio test](02_feature_detection.md#matching) between left and right, then triangulation | `SIFT_create`, `knnMatch`, `triangulatePoints` |
+| 1.1–1.3: first 3-D points | SIFT and the [ratio test](02-feature-detection.md#matching) between left and right, then triangulation | `SIFT_create`, `knnMatch`, `triangulatePoints` |
 | 2.2: follow the points | [Lucas–Kanade](#tracking-motion-in-the-image) on a pyramid | `calcOpticalFlowPyrLK` |
 | 2.3: camera pose | [PnP with RANSAC](#relative-pose-from-3-d-to-2-d-pnp) | `solvePnPRansac` |
 | 2.4: new 3-D points | the same as 1.1–1.3, on the current stereo pair | `triangulatePoints` |
@@ -290,7 +289,7 @@ landmark_3D_new, reference_2D_new = extract_keypoints_sift(curImage, curImage_R,
 
 The lecture gives about 1 % for VO over reasonable trajectories (L9 s.5), so this simple version, with no bundle adjustment, is in the same range but above it.
 
-![The estimated and true path, the error against the frame, and the step lengths](figures/class9/wp_result.png)
+![The estimated and true path, the error against the frame, and the step lengths](figures/09/wp_result.png)
 *Fig. 6. Left: the estimated and true path from above. Middle: the position error. Right: the length of each step.*
 
 **The first frames.** More than half of the final error appears in the first 14 frames. There the estimated steps are 0.68 to 0.8 m, while `00.txt` gives a constant 0.86 m. To find out why, the image motion was compared with what the true pose and the stereo depth predict:
@@ -302,7 +301,7 @@ The lecture gives about 1 % for VO over reasonable trajectories (L9 s.5), so thi
 | 15–30 | 1.03 | 1.00 |
 | 31–100 | 1.00 | 1.00 |
 
-![Image motion and step length compared with the true poses, frame by frame](figures/class9/wp_flow_check.png)
+![Image motion and step length compared with the true poses, frame by frame](figures/09/wp_flow_check.png)
 *Fig. 7. From frame 15 on, the image motion and the step length agree with `00.txt`. Only the first frames differ.*
 
 Tracking isn't the cause: SIFT matches between frames give the same image motion as Lucas–Kanade (a ratio of 0.99 to 1.00 on the 9 frames checked). The same depth pipeline gives the right step later on, so the scale is right. So in those first frames the images show less motion than `00.txt` says. Whether the cause is in the images or in `00.txt` isn't established, and from frame 12 on the error is 1.44 m over 74.2 m, or 1.9 %.
@@ -321,7 +320,7 @@ Tracking isn't the cause: SIFT matches between frames give the same image motion
 
 RANSAC is the one step the algorithm can't do without, and the ratio hardly matters from 0.6 to 0.8. About 1 % of the matches have an impossible negative disparity, and RANSAC handles those too: removing them doesn't lower the error.
 
-The project's challenge, keeping old features across frames, and the larger dataset are not done.
+To reuse features, carry forward valid tracks and replenish them where coverage falls. Compare trajectory drift on the same sequence before moving to the larger dataset.
 
 ---
 
@@ -329,7 +328,7 @@ The project's challenge, keeping old features across frames, and the larger data
 
 The last column says whether the notebook actually applies the fix.
 
-| Problem | Where | Cause | Fix | Applied in the notebook? |
+| Problem | Where | Cause | Fix | Applied in the example? |
 |---|---|---|---|---|
 | Pose far off (about 37 units at 10 % wrong matches) | PnP on all points | a least-squares fit trusts every match | RANSAC | **yes** |
 | Wrong pairing of 3-D and 2-D points | tracking | lost points removed from only some arrays | the same mask on all three arrays | **yes** |
@@ -361,3 +360,10 @@ The last column says whether the notebook actually applies the fix.
 - **RANSAC is the essential step:** without it, that error is 32 m. The ratio of the ratio test hardly matters.
 - **Compare with ground truth frame by frame:** a total error doesn't show that most of it arises in the first 14 frames.
 - **VIO combines** a slow, information-rich camera with a fast, noisy IMU, either loosely (pose as a measurement) or tightly (image measurements in the same estimator).
+
+## Sources
+
+- **L9** · `31392-PAS-17-Visual_Odometry2025_split.pdf`
+- **Exercises** · Visual odometry with 3-D to 2-D correspondences (Exercise 1).
+- The explanations of the five-point method, relative accuracy and sensor fusion expand on questions and terms in L9. The [VINS-Mono paper](https://arxiv.org/abs/1708.03852) describes its tightly coupled estimator.
+- This chapter builds on [optical flow in chapter 2](02-feature-detection.md#optical-flow), the [camera model and the essential matrix in chapter 4](04-calibration-and-epipolar.md), and [ICP and Kabsch in chapter 5](05-point-cloud-registration.md).

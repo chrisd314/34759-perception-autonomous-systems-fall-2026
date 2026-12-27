@@ -10,5 +10,16 @@ __pycache__/
 
 # Large files
 __MACOSX/
+
+# Week 09 optional challenge images
+/09-weekly-project-visual-odometry/big_data/**
+!/09-weekly-project-visual-odometry/big_data/bigleft/
+!/09-weekly-project-visual-odometry/big_data/bigright/
+!/09-weekly-project-visual-odometry/big_data/bigleft/.gitkeep
+!/09-weekly-project-visual-odometry/big_data/bigright/.gitkeep
+
 # Final project image data (~4.4 GB, download it from DTU Learn)
-Final_project/[0-4]_*/
+/final-project/[0-4]_*.zip
+/final-project/[0-4]_*/**
+!/final-project/[0-4]_*/**/
+!/final-project/[0-4]_*/**/.gitkeep

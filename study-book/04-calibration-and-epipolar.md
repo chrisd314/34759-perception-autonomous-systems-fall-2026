@@ -1,13 +1,9 @@
-# Chapter 4 · Camera calibration and epipolar geometry
+# Chapter 04 - Camera Calibration and Epipolar Geometry
 
-**Sources**
-- Class 4 lectures:
-  - [Camera Matrix and Camera Calibration](../Class_4_epipolar_geom_2_and_calibration/34759-PAS-7-Camera_Calibration_2026.pdf), cited as **L4a s.N**;
-  - [Epipolar Geometry and the Fundamental Matrix](../Class_4_epipolar_geom_2_and_calibration/34759-PAS-7-Epipolar_Geometry_2_2026.pdf), cited as **L4b s.N**.
-- [Exercise 1 - Monochrome camera calibration](../Class_4_epipolar_geom_2_and_calibration/Exercises_week_4/Exercises_week_4/Exercise%201%20-%20Monochrome%20camera%20calibration.ipynb), [Exercise 2 - Epipolar lines](../Class_4_epipolar_geom_2_and_calibration/Exercises_week_4/Exercises_week_4/Exercise%202%20-%20Epipolar%20lines.ipynb) and [Weekly Project 4](../Class_4_weekly_project/Weekly%20Project%204.ipynb).
-- Functions and terms: [reference.md](reference.md). The chapter builds on [epipolar geometry and disparity in chapter 3](03_stereo_vision.md#epipolar-geometry), and on [SIFT and RANSAC in chapter 2](02_feature_detection.md#fitting-a-model-with-outliers).
+[Study book](README.md) · [Functions and terms](reference.md) · [Weekly project 04 notebook](../04-weekly-project-multiple-view-geometry-pt2/04-weekly-project-multiple-view-geometry-pt2.ipynb)
 
-**Contents**
+## Contents
+
 1. [Overview](#overview)
 2. [Camera model](#camera-model)
 3. [Calibration with known 3-D points](#calibration-with-known-3-d-points)
@@ -19,9 +15,10 @@
 9. [Learned methods: what they replace](#learned-methods-what-they-replace)
 10. [Exercise 1: calibrating a camera](#exercise-1-calibrating-a-camera)
 11. [Exercise 2: epipolar lines](#exercise-2-epipolar-lines)
-12. [Weekly Project 4: stereo calibration](#weekly-project-4-stereo-calibration)
+12. [Weekly project 04 (stereo calibration)](#weekly-project-04-stereo-calibration)
 13. [When it fails](#when-it-fails)
 14. [Key takeaways](#key-takeaways)
+15. [Sources](#sources)
 
 ---
 
@@ -117,7 +114,7 @@ $$y' = y\,(1 + k_1 r^2 + k_2 r^4 + k_3 r^6) + p_1(r^2 + 2y^2) + 2p_2 xy$$
 
 The k's are radial: the shift depends on the distance from the centre. The p's are tangential: they come from a lens that isn't exactly parallel to the sensor. Then u = f_x x′ + c_x and v = f_y y′ + c_y. Negative k₁ gives barrel distortion, positive k₁ pincushion.
 
-![Grids under barrel distortion, pincushion distortion and the measured distortion of the Exercise 1 camera](figures/class4/concept_distortion.png)
+![Grids under barrel distortion, pincushion distortion and the measured distortion of the Exercise 1 camera](figures/04/concept_distortion.png)
 *Fig. 1. Straight grid lines under k₁ < 0, under k₁ > 0, and under the coefficients measured in Exercise 1 (k₁ = −0.31), in pixels. The black rectangle is the image.*
 
 **Undistorting** works backwards. For each pixel of the corrected image, compute where it lies in the distorted image, using the formulas above, and interpolate the value there.
@@ -126,7 +123,7 @@ The k's are radial: the shift depends on the distance from the centre. The p's a
 
 ## The essential matrix
 
-**General case** (L4b s.3–7). Two views, and a ray through the centre of one camera, define the baseline, the epipolar plane and the epipolar lines (definitions in [chapter 3](03_stereo_vision.md#epipolar-geometry)). Where the epipoles lie depends on the motion:
+**General case** (L4b s.3–7). Two views, and a ray through the centre of one camera, define the baseline, the epipolar plane and the epipolar lines (definitions in [chapter 3](03-stereo-vision.md#epipolar-geometry)). Where the epipoles lie depends on the motion:
 - cameras side by side and parallel: the epipoles are at infinity and the epipolar lines are parallel. This is the case used for disparity (L4b s.5);
 - a camera moving forwards: the epipole is at the point the camera moves towards, and the epipolar lines radiate from it.
 
@@ -262,15 +259,15 @@ k₁ < 0 is barrel distortion, and the tangential terms are very small.
 | 10 | 0.49 | 447 – 466 |
 | 20 | 0.48 | 458 – 460 |
 
-![Focal length and reprojection error against the number of views](figures/class4/concept_number_of_views.png)
+![Focal length and reprojection error against the number of views](figures/04/concept_number_of_views.png)
 *Fig. 2. The error rises with more views, while the focal length settles. The 3- and 4-view subsets reach about 3000 px, off the left chart's scale.*
 
 **Undistorting.** `cv2.getOptimalNewCameraMatrix(mtx, dist, (w, h), alpha, (w, h))` chooses the camera matrix of the corrected image. With alpha = 1 every source pixel is kept, black areas appear, and `roi` = (47, 85, 619, 328) is the rectangle without them. With alpha = 0 the image is zoomed so that no black remains. `cv2.undistort` then applies the correction.
 
-![Original and undistorted image](figures/class4/ex1_undistort.png)
+![Original and undistorted image](figures/04/ex1_undistort.png)
 *Fig. 3. The original and the undistorted image (alpha = 1).*
 
-![Undistorted image cropped to the valid area](figures/class4/ex1_crop.png)
+![Undistorted image cropped to the valid area](figures/04/ex1_crop.png)
 *Fig. 4. Cropped to `roi`.*
 
 ---
@@ -283,7 +280,7 @@ k₁ < 0 is barrel distortion, and the tangential terms are very small.
 
 **Cell 2.3: the lines.** `cv2.computeCorrespondEpilines(points, which_image, F)` gives for each point its line (a, b, c) in the other image, scaled so that a² + b² = 1. Then |ax + by + c| is the distance from a point to the line, in pixels.
 
-![Keypoints and epipolar lines in the left and right image](figures/class4/ex2_2-3_epipolar_lines.png)
+![Keypoints and epipolar lines in the left and right image](figures/04/ex2_2-3_epipolar_lines.png)
 *Fig. 5. Cell 2.3: the inlier keypoints and their epipolar lines.*
 
 **Cell 2.3b: changing the number of matches.** F is recomputed from a varying number of best matches. The median distance of the best 200 matches to their lines compares the results on equal terms.
@@ -295,23 +292,23 @@ k₁ < 0 is barrel distortion, and the tangential terms are very small.
 | **200** | **110 (55 %)** | **1.5** | **(959, 106)** |
 | 800 | 120 (15 %) | 5.1 | (384, 48) |
 
-![Epipolar lines computed from 20, 50, 200 and 800 matches](figures/class4/ex2_2-3b_number_of_matches.png)
+![Epipolar lines computed from 20, 50, 200 and 800 matches](figures/04/ex2_2-3b_number_of_matches.png)
 *Fig. 6. Cell 2.3b: the epipolar lines in the left image for each number of matches.*
 
-![Error and inlier share against the number of matches](figures/class4/concept_fundamental_sweep.png)
+![Error and inlier share against the number of matches](figures/04/concept_fundamental_sweep.png)
 *Fig. 7. The error has its minimum near 200 matches (both axes of the left chart are logarithmic).*
 
 **Answer to the exercise's question.** Too few and too many matches both make the lines worse.
 - **Too few:** the inliers are fitted almost exactly, but the model isn't constrained elsewhere, so the lines are far from the other matches, and the epipole jumps around.
-- **Too many:** the extra matches are mostly wrong. With 15 % inliers, RANSAC needs an all-inlier sample of 8, which takes log(0.01) / log(1 − 0.15⁸) ≈ 1.8 × 10⁷ tries for a 99 % chance, and it has only 1000. With 55 % inliers about 550 tries are enough. This is the [iteration formula from chapter 2](02_feature_detection.md#fitting-a-model-with-outliers).
+- **Too many:** the extra matches are mostly wrong. With 15 % inliers, RANSAC needs an all-inlier sample of 8, which takes log(0.01) / log(1 − 0.15⁸) ≈ 1.8 × 10⁷ tries for a 99 % chance, and it has only 1000. With 55 % inliers about 550 tries are enough. This is the [iteration formula from chapter 2](02-feature-detection.md#fitting-a-model-with-outliers).
 
-The optional FLANN comparison in this notebook is not done.
+For the optional FLANN comparison, keep the descriptors and the ratio threshold fixed. Compare runtime and the fraction of geometrically consistent matches.
 
 ---
 
-## Weekly Project 4: stereo calibration
+## Weekly project 04 (stereo calibration)
 
-[Weekly Project 4.ipynb](../Class_4_weekly_project/Weekly%20Project%204.ipynb) calibrates a stereo camera, rectifies a pair, and runs the block matcher of Weekly Project 3 on it. The project allows OpenCV for undistortion and rectification, so `cv2.stereoCalibrate`, `cv2.stereoRectify`, `cv2.initUndistortRectifyMap` and `cv2.remap` are used, even though no template shows them. Only the `rs` image set was run (76 pairs, 640 × 480 px).
+The project calibrates a stereo camera, rectifies a pair, and runs the block matcher of Weekly Project 3 on it. The project allows OpenCV for undistortion and rectification, so `cv2.stereoCalibrate`, `cv2.stereoRectify`, `cv2.initUndistortRectifyMap` and `cv2.remap` are used, even though no template shows them. The worked example uses the `rs` image set (76 pairs, 640 × 480 px).
 
 **Step 1: corners.** `findChessboardCorners` on both images of every pair, with a 9 × 6 pattern. A pair is used only if both views show the whole board, which is true for all 76. `objp` is multiplied by the square size, 33.6 mm, so all distances are in millimetres.
 
@@ -334,27 +331,27 @@ map1_left, map2_left = cv2.initUndistortRectifyMap(K1, d1, R1, P1, size, cv2.CV_
 rect_left = cv2.remap(gray_left, map1_left, map2_left, cv2.INTER_LINEAR)
 ```
 
-![Original, undistorted and rectified left image](figures/class4/wp4_rectification_steps.png)
+![Original, undistorted and rectified left image](figures/04/wp4_rectification_steps.png)
 *Fig. 8. The left image of pair 49: original, after `cv2.undistort`, and rectified.*
 
-![Rectified pair side by side with horizontal lines](figures/class4/wp4_rectified_pair.png)
+![Rectified pair side by side with horizontal lines](figures/04/wp4_rectified_pair.png)
 *Fig. 9. The rectified pair with horizontal lines to compare the rows.*
 
 **Checking it.** The vertical offset between matching chessboard corners measures rectification directly.
 
 | Image set | Mean offset before | Mean offset after |
 |---|---|---|
-| `rs` (in the notebook) | 0.09 px | 0.10 px |
-| `mynteye` (measured separately, not in the notebook) | 3.57 px | 0.65 px |
+| `rs` (worked example) | 0.09 px | 0.10 px |
+| `mynteye` (separate measurement) | 3.57 px | 0.65 px |
 
 **This camera was already almost rectified**, so rectification changes nothing measurable on `rs`. The method is shown by `mynteye`, whose cameras are rotated by 0.79° and whose distortion is k₁ = −0.33.
 
 **Step 5: disparity and depth.** The hand-written matcher of Weekly Project 3 (7 × 7 windows, SAD, `max_disp = 64`) runs on pair 49 in 58 s. In the rectified pair f = 375.5 px and B = 49.82 mm come from P₁ and P₂, and depth is Z = fB/d.
 
-![Rectified left image and its disparity map](figures/class4/wp4_disparity.png)
+![Rectified left image and its disparity map](figures/04/wp4_disparity.png)
 *Fig. 10. The hand-written block matcher on the rectified pair.*
 
-![Depth map in millimetres](figures/class4/wp4_depth.png)
+![Depth map in millimetres](figures/04/wp4_depth.png)
 *Fig. 11. Z = fB/d in millimetres; 0 means no value.*
 
 **Two checks with a known answer**, both from the chessboard:
@@ -367,7 +364,7 @@ rect_left = cv2.remap(gray_left, map1_left, map2_left, cv2.INTER_LINEAR)
 
 The last column says whether the notebook actually applies the fix.
 
-| Problem | Where | Cause | Fix | Applied in the notebook? |
+| Problem | Where | Cause | Fix | Applied in the example? |
 |---|---|---|---|---|
 | Board not found in 3 of 24 images | Exercise 1 | the whole board must be visible | skip those images | **yes** |
 | Low RMS but a wrong camera (3 views: RMS 0.10, f_x up to 3044 px) | calibration with few views | enough freedom to fit without being correct | many views, in different orientations | **yes**: all 21 views |
@@ -397,3 +394,10 @@ The last column says whether the notebook actually applies the fix.
 - **Rectification** rotates both views so that epipolar lines become rows. It is applied as one lookup map that also undistorts.
 - **The whole chain is: chessboard → K, d → R, T → rectify → disparity → Z = fB/d in millimetres.**
 - **Learning replaces measurements, not geometry.** Calibration and a baseline still supply the scale.
+
+## Sources
+
+- **L4a** · Camera Matrix and Camera Calibration · `34759-PAS-7-Camera_Calibration_2026.pdf`
+- **L4b** · Epipolar Geometry and the Fundamental Matrix · `34759-PAS-7-Epipolar_Geometry_2_2026.pdf`
+- **Exercises** · Monochrome camera calibration and epipolar lines (Exercises 1 and 2).
+- The chapter builds on [epipolar geometry and disparity in chapter 3](03-stereo-vision.md#epipolar-geometry), and on [SIFT and RANSAC in chapter 2](02-feature-detection.md#fitting-a-model-with-outliers).

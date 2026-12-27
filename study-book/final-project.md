@@ -1,18 +1,16 @@
-# Chapter 10 · Final project: tracking the Husky
+# Final project - Tracking the Husky
 
-**Sources**
-- [Project description](../Final_project/Final%20Project%20Description%20-%20Copy.pdf).
-- [Final Project.ipynb](../Final_project/Final%20Project.ipynb): the solution, with its outputs saved.
-- [Approach tests.ipynb](../Final_project/Approach%20tests.ipynb): the comparisons behind each choice, with its outputs saved.
-- [The video](../Final_project/results/husky_tracking.mp4) and the other results in [results/](../Final_project/results/): tracks as CSV files, and point clouds as PLY files.
-- Functions and terms: [reference.md](reference.md).
+[Study book](README.md) · [Functions and terms](reference.md) · [Final project notebook](../final-project/final-project.ipynb)
 
-This chapter records the approaches, tests and results. It is material for the report, not the report itself.
+## Contents
 
-**Contents**
-1. [The task](#the-task)
+1. [Overview](#overview)
 2. [The solution at a glance](#the-solution-at-a-glance)
 3. [Calibration and rectification](#calibration-and-rectification)
+    - [How the calibration was chosen](#how-the-calibration-was-chosen)
+    - [What better calibration images would need](#what-better-calibration-images-would-need)
+    - [Corner detection](#corner-detection)
+    - [Two-step or joint calibration](#two-step-or-joint-calibration)
 4. [Disparity and the 3-D scene](#disparity-and-the-3-d-scene)
 5. [Detecting the robot](#detecting-the-robot)
 6. [Tracking in 2-D and 3-D](#tracking-in-2-d-and-3-d)
@@ -20,10 +18,11 @@ This chapter records the approaches, tests and results. It is material for the r
 8. [When it fails](#when-it-fails)
 9. [Discussion and limitations](#discussion-and-limitations)
 10. [Key takeaways](#key-takeaways)
+11. [Sources](#sources)
 
 ---
 
-## The task
+## Overview
 
 A Husky A200 robot is filmed by two fixed cameras in a large arena. The task is to calibrate the cameras and to track the robot in 2-D and 3-D, also while it is completely hidden.
 
@@ -65,17 +64,17 @@ All images are 1280 × 720 PNG files, raw and unrectified. The project also asks
 | Sequence 2: straightness over 8.9 m | 0.060 m from a line, at −3.1° |
 | Sequence 2: after 49 frames fully behind the board | prediction off by 14 px, or 0.16 m |
 | Sequence 4: circle fit | radius 5.22 m, residual 0.63 m, 1.4 times longer in depth than in width |
-| Robot's measured length, against the published 0.99 m | 0.964 m, 2.6 % short |
-| Video | all 4 sequences, 1,594 frames, 33 MB |
+| Measured length against an assumed 0.99 m | 0.964 m, 2.6 % short |
+| Video | all 4 sequences, 1,594 frames, 33 MB. The recorded visual check sampled six frames. |
 
-![Frames of the video: green when measured, red when predicted, with disparity and top view](figures/class10/video_frames.png)
+![Frames of the video: green when measured, red when predicted, with disparity and top view](figures/final-project/video_frames.png)
 *Fig. 1. Frames from the video. The box is green when measured, orange when only an edge is visible, and red when predicted; the robot in the third frame is completely behind the board. The upper inset is the disparity map, and the lower one the track from above.*
 
 ---
 
 ## Calibration and rectification
 
-**The approach.** `cv2.findChessboardCornersSB` was used to find the corners, and RANSAC with a homography to check them. `cv2.calibrateCamera` gives each camera's K and distortion as a starting point, and `cv2.stereoCalibrate` then refines both cameras together with the pose between them. `cv2.stereoRectify` with `cv2.initUndistortRectifyMap` gives the rectifying maps. This is the route of [Weekly Project 4](04_calibration_and_epipolar.md), with two changes that the next sections explain: the corner detector, and the joint final calibration.
+**The approach.** `cv2.findChessboardCornersSB` was used to find the corners, and RANSAC with a homography to check them. `cv2.calibrateCamera` gives each camera's K and distortion as a starting point, and `cv2.stereoCalibrate` then refines both cameras together with the pose between them. `cv2.stereoRectify` with `cv2.initUndistortRectifyMap` gives the rectifying maps. This is the route of [Weekly Project 4](04-calibration-and-epipolar.md), with two changes that the next sections explain: the corner detector, and the joint final calibration.
 
 ### How the calibration was chosen
 
@@ -124,7 +123,7 @@ Only the 37 given pairs exist, so this applies to a future recording.
 
 $$G_i^\top (q - p_i) = 0 \quad\Rightarrow\quad q = \Big(\sum_i G_i G_i^\top\Big)^{-1} \sum_i G_i G_i^\top p_i$$
 
-  This is a least-squares solution, and $\sum_i G_i G_i^\top$ is the same matrix as in the [Harris detector](02_feature_detection.md). The window then moves to the new q, and the step repeats until the corner moves less than 0.01 px or 30 iterations have passed. `(5, 5)` is the half-size of the window, so 11 × 11 pixels. It can't fix a corner that is several pixels off.
+  This is a least-squares solution, and $\sum_i G_i G_i^\top$ is the same matrix as in the [Harris detector](02-feature-detection.md). The window then moves to the new q, and the step repeats until the corner moves less than 0.01 px or 30 iterations have passed. `(5, 5)` is the half-size of the window, so 11 × 11 pixels. It can't fix a corner that is several pixels off.
 - **`cv2.findChessboardCornersSB`** looks for the X-shaped pattern of a corner directly, with a filter that responds where the surrounding pattern is point-symmetric, and returns each corner to a fraction of a pixel (Duda and Frese, 2018). Its flags make it search exhaustively, normalise the brightness first, and refine the corners.
 
 **Accuracy.** All corners of a planar board must agree with one homography. So each image's 35 corners get one fitted homography, and the distance from it measures the detector's error.
@@ -135,7 +134,7 @@ $$G_i^\top (q - p_i) = 0 \quad\Rightarrow\quad q = \Big(\sum_i G_i G_i^\top\Big)
 | the same, with `cornerSubPix` | 23 / 21 | 20 | 0.19 / 3.26 px |
 | **`findChessboardCornersSB` (used)** | **26 / 25** | **22** | **0.15 / 0.57 px** |
 
-![Each detector's distance from the board's planar shape, per image](figures/class10/corner_detectors.png)
+![Each detector's distance from the board's planar shape, per image](figures/final-project/corner_detectors.png)
 *Fig. 2. Each image's distance from one homography, sorted, for the three detectors. `cornerSubPix` brings the typical corner close to SB's, but not the worst ones.*
 
 `cornerSubPix` makes the typical corner almost as accurate as SB's, but it can't fix the corners that the classic detector places 5 to 8 px wrong, mostly along the outer rows. SB has none of these, and finds more boards.
@@ -164,7 +163,7 @@ In both, each stereo pair gives the board one position in the room, which each c
 
 Only the last change shows clearly in the row test, and it is the one that hardly matters for depth. So a calibration must also be tested in 3-D.
 
-**On the scene.** Each variant is scored by the reprojection error on the board, the row difference of SIFT matches on real frames after rectification ([chapter 2](02_feature_detection.md#matching)), and the share of matches with a negative disparity, which is physically impossible:
+**On the scene.** Each variant is scored by the reprojection error on the board, the row difference of SIFT matches on real frames after rectification ([chapter 2](02-feature-detection.md#matching)), and the share of matches with a negative disparity, which is physically impossible:
 
 | Variant | Stereo views | Reprojection L / R / stereo [px] | Scene rows: median / 90 % [px] | Negative disparity | Baseline [squares] |
 |---|---|---|---|---|---|
@@ -221,7 +220,7 @@ With the two-step method, the angle of a straight path swings by more than 30° 
 
 At 0.15 the left image has no black margin and no folded pixel. Values up to 0.25 are also free of folds, and would keep a little more of the view at the cost of black margins.
 
-![A rectified pair with matches drawn as lines](figures/class10/rectified_pair.png)
+![A rectified pair with matches drawn as lines](figures/final-project/rectified_pair.png)
 *Fig. 3. A rectified pair with some of the SIFT matches. The lines are horizontal.*
 
 ---
@@ -230,7 +229,7 @@ At 0.15 the left image has no black margin and no folded pixel. Values up to 0.2
 
 **The approach.** `cv2.StereoBM_create` was used to compute disparity, with 64 disparities and a block size of 15, and `cv2.reprojectImageTo3D` to turn it into 3-D points with the calibrated Q. The disparity is valid at 76 % of the pixels. Lowering `numDisparities` from 128 to 64 matters, because the matcher has no result in a left band of that width, where the robot enters.
 
-![Disparity maps of the four sequences](figures/class10/disparity_maps.png)
+![Disparity maps of the four sequences](figures/final-project/disparity_maps.png)
 *Fig. 4. The disparity maps, each from the frame where the robot is largest. Near objects are bright. Sequence 2 shows the board at one clear disparity.*
 
 For each sequence, a coloured point cloud of that same frame is written to `results/`, with about 140,000 points. Every second pixel and everything beyond 40 m is left out.
@@ -239,7 +238,7 @@ For each sequence, a coloured point cloud of that same frame is written to `resu
 
 **The floor plane.** `linear_model.RANSACRegressor` was used to fit Y = aX + bZ + c through the points in the lower part of the image. It agrees across the sequences, without using the robot at all: a camera height of 0.735 to 0.743 m, normals within 0.3° of each other, and 88 to 97 % of the points as inliers. The floor gives a bird's-eye view of the tracks, and an independent test of them.
 
-![Sequence 2 from above, with the scene's points and the robot's track](figures/class10/scene_top_view.png)
+![Sequence 2 from above, with the scene's points and the robot's track](figures/final-project/scene_top_view.png)
 *Fig. 5. Sequence 2 from above: the coloured scene points and the 3-D track. The track passes behind the board, whose points form the arc in front of it.*
 
 ---
@@ -266,7 +265,7 @@ mask = cv2.dilate(cv2.erode(mask, None, iterations=1), None, iterations=2)
 | 25 | 250 | 2.0 | 0.94, 0.58 |
 | 40 | 162 | 2.9 | 0.26, 0.11 |
 
-![Four detections](figures/class10/detections.png)
+![Four detections](figures/final-project/detections.png)
 *Fig. 6. Detections in the four sequences, from a near robot to a far one.*
 
 **Checking by eye.** On a random sample of 30 boxes across the sequences, all 30 are the robot, with tight boxes. One of them is only the robot's front, entering at the left edge of the image, where there is no disparity yet, so the tracker doesn't use it. The only blob in sequence 2 that isn't the robot is a thin strip along the top of the image in frame 3. Its cause wasn't investigated, but stereo puts it at 27 m wide, which the size check below rejects. The track of sequence 2 starts at frame 98.
@@ -316,13 +315,13 @@ This is far weaker than background subtraction here, and the numbers are rough, 
 
 ## Tracking in 2-D and 3-D
 
-**The approach.** A [Kalman filter](07_state_estimation.md) with a constant-velocity model was used to follow the robot and to predict it when it can't be seen. The same code runs in 2-D, on the image position, and in 3-D, on the position from stereo.
+**The approach.** A [Kalman filter](07-state-estimation.md) with a constant-velocity model was used to follow the robot and to predict it when it can't be seen. The same code runs in 2-D, on the image position, and in 3-D, on the position from stereo.
 
 $$x_{k+1} = F x_k,\qquad F = \begin{bmatrix} I & I \\ 0 & I \end{bmatrix},\qquad Q = G G^\top \sigma_a^2,\qquad G = \begin{bmatrix} \tfrac12 I \\ I \end{bmatrix}$$
 
 **What is tracked.** The tracked point is the bottom centre of the box, where the wheels meet the floor. The top of the box jumps when the mast is hidden, but the bottom stays stable.
 
-**Measurement noise.** Depth noise grows with the square of the distance (Z² Δd / fB, [chapter 3](03_stereo_vision.md#depth-from-disparity)), so the 3-D filter sets R per frame: 2 px sideways and 0.3 px in disparity.
+**Measurement noise.** Depth noise grows with the square of the distance (Z² Δd / fB, [chapter 3](03-stereo-vision.md#depth-from-disparity)), so the 3-D filter sets R per frame: 2 px sideways and 0.3 px in disparity.
 
 **Three kinds of frame.** A frame contributes in one of three ways:
 
@@ -341,7 +340,7 @@ The gate is a squared Mahalanobis distance of 13.8 (99.9 % for 2 degrees of free
 | 2-D filter | 237.8 px | 53.3 px |
 | 3-D filter | 127.5 px, 0.99 m | **13.8 px, 0.16 m** |
 
-![The filter's column against the frame number in sequence 2, through the occlusion](figures/class10/occlusion.png)
+![The filter's column against the frame number in sequence 2, through the occlusion](figures/final-project/occlusion.png)
 *Fig. 7. Sequence 2: the box centre (gray) leaves the true motion when the robot is partly hidden, which the visible edges (orange) correct. The filter predicts through the occlusion (red), and meets the robot again on the other side. The gray point at frame 3 is the strip along the top of the image, which the filter ignores.*
 
 **What each frame contributed:**
@@ -353,10 +352,10 @@ The gate is a squared Mahalanobis distance of 13.8 (99.9 % for 2 degrees of free
 | 3 | 0–380 | 347 | 19 | 14 | 0 |
 | 4 | 0–649 | 648 | 0 | 1 | 0 |
 
-![The 2-D tracks on the empty scene](figures/class10/tracks_2d.png)
+![The 2-D tracks on the empty scene](figures/final-project/tracks_2d.png)
 *Fig. 8. The 2-D tracks on the empty scene.*
 
-![The 3-D tracks from above, in floor coordinates](figures/class10/tracks_3d.png)
+![The 3-D tracks from above, in floor coordinates](figures/final-project/tracks_3d.png)
 *Fig. 9. The 3-D tracks from above. The projection onto the floor uses the plane fitted without the robot.*
 
 ---
@@ -385,11 +384,11 @@ Both paths are straight to within 0.7 % of their length. If the frame rate of 3 
 
 The bottom of the box lies 10 to 14 cm below the plane, with a spread of 3 to 10 cm. Two independent 3-D measurements agreeing this closely is a good sign. The systematic part could come from the mask reaching below the wheels, through a shadow or reflection under the robot and the dilation, or from a small depth error; this test can't tell them apart.
 
-**The circle: sequence 4.** Linear least squares ([chapter 6](06_regression_and_clustering.md)) gives a radius of 5.22 m with a residual of 0.63 m. The path spans 8.2 m sideways but 11.5 m in depth, so it is 1.4 times longer in depth than in width. Its far side is 16 m away, at a disparity of only 4.6 px, where 1 px is 22 % of the depth.
+**The circle: sequence 4.** Linear least squares ([chapter 6](06-regression-and-clustering.md)) gives a radius of 5.22 m with a residual of 0.63 m. The path spans 8.2 m sideways but 11.5 m in depth, so it is 1.4 times longer in depth than in width. Its far side is 16 m away, at a disparity of only 4.6 px, where 1 px is 22 % of the depth.
 
 **A rigid robot.** The robot's height in pixels must be proportional to its true disparity, so a line through height against measured disparity should pass through zero. It crosses at 0.10 px, so the disparity has no measurable offset.
 
-![Box height against measured disparity, with the fitted line](figures/class10/height_test.png)
+![Box height against measured disparity, with the fitted line](figures/final-project/height_test.png)
 *Fig. 10. Box height against measured disparity for all sequences. The fitted line should pass through the origin.*
 
 Removing an offset anyway makes every test worse, so none is applied:
@@ -400,7 +399,7 @@ Removing an offset anyway makes every test worse, so none is applied:
 | 0.5 px | 1.29 / 1.28 / 1.29 m | 5.93 m, 0.83 m | 0.17 m |
 | 1.0 px | 1.39 / 1.33 / 1.33 m | 6.86 m, 1.11 m | 0.27 m |
 
-**The metric scale.** The board's squares are 80 × 80 mm, as given by the professor; the project description doesn't state it. All distances in this chapter scale with this one number, and the baseline becomes 12.0 cm. This allows an independent check: the robot is side-on in the middle of sequence 1, where its box is 0.964 m long, only 2.6 % short of the Husky's published 0.99 m.
+**The metric scale.** The course notes attribute the 80 × 80 mm square size to the instructor. The project description omits this value. All distances scale with it, including the 12.0 cm baseline. In the middle of sequence 1 the side-on robot measures 0.964 m, 2.6 % below the assumed 0.99 m. Confirm that reference length against the Husky datasheet before using it as an independent scale check.
 
 **Predicting through occlusions.** The real occlusion allows only one comparison, which is the 14 px above. So detections that are known were hidden from the filter for 15, 30 or 60 frames, many times over, and the prediction at the end of each gap was compared with the hidden detection.
 
@@ -413,7 +412,7 @@ Removing an offset anyway makes every test worse, so none is applied:
 | Sequence 4, circle: 2-D filter | 7.6 | 25.2 | 90.7 |
 | Sequence 4, circle: **3-D filter** | 9.7 | 28.4 | 114.4 |
 
-![The hidden-detection test for both filters](figures/class10/blackout.png)
+![The hidden-detection test for both filters](figures/final-project/blackout.png)
 *Fig. 11. The hidden-detection test. The error grows with the length of the gap, and faster on curved paths, where a constant velocity doesn't hold.*
 
 On the straight path the two filters are equal. On the bend and the circle, the 2-D filter is better. The 3-D filter's advantages are that its prediction is physically meaningful, since constant velocity holds on the floor and not exactly in the image, and that it is clearly better on the real occlusion: 14 px against 53 px.
@@ -463,8 +462,6 @@ The last column says whether the notebook actually applies the fix.
 
 ## Discussion and limitations
 
-The project asks for this reflection in the report. These are the points the measurements support.
-
 **What works well.**
 - **The calibration.** Rectified rows agree within 0.19 px (median), and the result hardly changes with the images used. Two choices made this possible: accurate corners from `findChessboardCornersSB`, and calibrating both cameras jointly. The row test alone couldn't show the difference, because the errors that matter for depth move points along the rows.
 - **Detection.** The fixed cameras make background subtraction reliable: 30 of 30 sampled boxes are the robot, and sequence 4 is detected in 649 of its 650 frames. Stereo adds a physical size check.
@@ -483,14 +480,14 @@ The project asks for this reflection in the report. These are the points the mea
 - **No ground truth,** so the tests show consistency, not accuracy. The hidden-detection test uses detections as the reference, and they are themselves a few pixels off.
 - **Only one real occlusion** was available, with one result.
 - **Timing is assumed:** speeds are per frame, and the 3 frames per second rests on file times.
-- **The size limits are set from these sequences,** and the 0.99 m used to check the scale should be confirmed against the Husky's datasheet.
+- **The size limits were tuned on these sequences.** Test them on new data before treating them as general bounds.
 
 **Possible improvements, with more time or resources:**
 - **Check the circle's shape first.** If an ellipse fitted to the path has its long axis pointing away from the cameras, the stretch is a depth error. If not, the path itself is probably oval.
 - **A cleaner disparity for the far robot.** Take the median only from the robot's inner pixels, by eroding the mask more, or compute the disparity around the robot with a smaller block. At a distance, the mask's edge and the 15 × 15 blocks include floor and wall pixels at other distances.
 - **Use the floor as a second depth source.** The line from the camera through the wheel pixel meets the known floor plane at one point. At 16 m, 1 px of error in that pixel's row is about 4 % of the depth, while 0.3 px of disparity noise is about 6.5 %.
 - **Use the robot's height in the image as a third depth source.** Its true height, measured near the cameras with stereo, gives the distance from its height in pixels, which doesn't change when the robot turns.
-- **Fuse these depths in the Kalman filter,** each with its own noise, or use an EKF ([chapter 7](07_state_estimation.md#nonlinear-models-ekf-and-ukf)) that measures column, row and disparity directly.
+- **Fuse these depths in the Kalman filter,** each with its own noise, or use an EKF ([chapter 7](07-state-estimation.md#nonlinear-models-ekf-and-ukf)) that measures column, row and disparity directly.
 - **A turning motion model** with the EKF, which should predict bends better.
 - **A running background** updated over time, instead of a median of the whole sequence, so that it can work live.
 - **A second detector** for a robot that stops: the sliding window with better features, such as HOG.
@@ -512,3 +509,8 @@ The project asks for this reflection in the report. These are the points the mea
 - **Track the wheels' point, not the box centre,** and use the visible edge when the robot is partly hidden.
 - **Tune on hidden detections, test on the real occlusion,** so that the final number stays honest, and report it when the two disagree.
 - **Far depths are the remaining weakness:** at a few pixels of disparity, a small error in the robot's disparity changes its distance a lot.
+
+## Sources
+
+- [Project description](../final-project/Final%20Project%20-%20Description.pdf) and [comparison notebook](../final-project/final-project-approach-tests.ipynb).
+- [Tracking video](../final-project/results/husky_tracking.mp4), CSV tracks and PLY point clouds in [the results folder](../final-project/results/).

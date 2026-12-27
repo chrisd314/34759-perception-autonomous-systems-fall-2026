@@ -1,11 +1,9 @@
-# Chapter 5 · Point clouds: pose estimation and registration
+# Chapter 05 - Point Cloud Registration and Pose Estimation
 
-**Sources**
-- Class 5 lecture, *3D Point Cloud Processing: Pose Estimation*: [34759-PfAS-5-Point_Cloud_Processing.pdf](../Class_5_point_cloud_processing/34759-PfAS-5-Point_Cloud_Processing.pdf), cited as **L5 s.N**. The "Cherry on Top" PDF in the same folder is, by its own disclaimer, not part of the exam.
-- [Exercise 1](../Class_5_point_cloud_processing/Exercises_week_5/week5/Exercise1.ipynb) (global registration), [Exercise 2](../Class_5_point_cloud_processing/Exercises_week_5/week5/Exercise2.ipynb) (local registration) and [Weekly Project 5](../Class_5_weekly_project/weekly_project_5/Weekly%20Project.ipynb).
-- Functions and terms: [reference.md](reference.md). The chapter builds on [RANSAC in chapter 2](02_feature_detection.md#fitting-a-model-with-outliers) and the [camera model in chapter 4](04_calibration_and_epipolar.md#camera-model).
+[Study book](README.md) · [Functions and terms](reference.md) · [Weekly project 05 notebook](../05-weekly-project-3D-point-cloud-processing-pt1/05-weekly-project-3D-point-cloud-processing-pt1.ipynb)
 
-**Contents**
+## Contents
+
 1. [Overview](#overview)
 2. [Point clouds and pose](#point-clouds-and-pose)
 3. [From an RGB-D image to a point cloud](#from-an-rgb-d-image-to-a-point-cloud)
@@ -16,9 +14,10 @@
 8. [Global alignment: RANSAC in 3-D](#global-alignment-ransac-in-3-d)
 9. [Exercise 1: global registration](#exercise-1-global-registration)
 10. [Exercise 2: ICP and reconstruction](#exercise-2-icp-and-reconstruction)
-11. [Weekly Project 5: registration by hand](#weekly-project-5-registration-by-hand)
+11. [Weekly project 05 (registration by hand)](#weekly-project-05-registration-by-hand)
 12. [When it fails](#when-it-fails)
 13. [Key takeaways](#key-takeaways)
+14. [Sources](#sources)
 
 ---
 
@@ -49,13 +48,13 @@ A pose has 6 degrees of freedom: 3 for the rotation and 3 for the translation.
 
 ## From an RGB-D image to a point cloud
 
-An RGB-D camera gives a colour image and a depth image. Each pixel (u, v) with depth Z becomes a 3-D point by inverting the pinhole projection of [chapter 4](04_calibration_and_epipolar.md#camera-model):
+An RGB-D camera gives a colour image and a depth image. Each pixel (u, v) with depth Z becomes a 3-D point by inverting the pinhole projection of [chapter 4](04-calibration-and-epipolar.md#camera-model):
 
 $$X = \frac{(u - c_x)\,Z}{f_x}, \qquad Y = \frac{(v - c_y)\,Z}{f_y}$$
 
 In Exercise 2, `RGBDImage.create_from_color_and_depth` pairs the two images, and `PointCloud.create_from_rgbd_image` does this computation with the given camera. `PrimeSenseDefault` means 640 × 480 px, f = 525 px and c = (319.5, 239.5). The depth image stores millimetres in 16 bits; Open3D converts them to metres and drops points beyond 3 m by default. The camera's y axis points down, so the template flips y and z for viewing.
 
-![The grayscale and depth images of two frames](figures/class5/ex2_rgbd.png)
+![The grayscale and depth images of two frames](figures/05/ex2_rgbd.png)
 *Fig. 1. Frames 0 and 5 of the RGB-D sequence: intensity and depth.*
 
 ---
@@ -85,7 +84,7 @@ Three pairs that are not on one line are enough, so RANSAC samples 3 (L5 s.37).
 
 The nearest point is usually not the true match. It only has to be closer to correct than before, so each iteration improves the pose. This is also the limit of the method: from a poor start the nearest points are wrong in a consistent way, and ICP settles in a wrong pose (L5 s.28).
 
-![ICP from a good start and from a bad start](figures/class5/concept_icp_steps.png)
+![ICP from a good start and from a bad start](figures/05/concept_icp_steps.png)
 *Fig. 2. ICP on a curve, with gray lines joining sampled points to their nearest neighbours. From a good start the error falls from 0.85 to 0.03 in 30 iterations. From a rotation of 130° it stops at 0.62, in a wrong pose.*
 
 **Two error measures** are used in the exercises:
@@ -135,7 +134,7 @@ ICP cannot start from very different poses (L5 s.28), so the rough pose comes fr
 2. compute the relative angles using the surface normals and the direction from the source point to each neighbour;
 3. the descriptor is a multi-dimensional histogram. In Open3D it has 33 values: 3 sub-histograms of 11 bins each.
 
-![FPFH of the same surface point in two clouds, and of a different point](figures/class5/concept_fpfh.png)
+![FPFH of the same surface point in two clouds, and of a different point](figures/05/concept_fpfh.png)
 *Fig. 3. FPFH histograms. The same surface point seen in r1 and r2 has a similar histogram (distance 35); a point on a different surface has a very different one (distance 192).*
 
 ---
@@ -151,7 +150,7 @@ Matching 3-D features generally gives many false matches, and a better matcher a
 
 **Checkers** speed this up in Open3D. They reject a sample before the expensive inlier count: `EdgeLength` requires the distances between the 3 sampled points to be similar in both clouds, `Distance` requires them to lie close after the transformation, and `Normal` requires their normals to agree.
 
-![Clouds r1 and r2 before and after registration](figures/class5/concept_registration.png)
+![Clouds r1 and r2 before and after registration](figures/05/concept_registration.png)
 *Fig. 4. r1 (orange) and r2 (blue) before and after RANSAC + ICP. The rotation needed is 136°, far outside what ICP alone can reach.*
 
 ---
@@ -214,7 +213,7 @@ Checkers cost nothing here and save most of the time. A smaller voxel gives a mo
 | threshold 0.5 | 0.16 | 0.10 |
 | start = product of the small steps 0 → 20 → … → 300, then a final ICP | 0.23 | **0.47** |
 
-![ICP fitness against the frame gap and against the threshold](figures/class5/concept_icp_limits.png)
+![ICP fitness against the frame gap and against the threshold](figures/05/concept_icp_limits.png)
 *Fig. 5. Left: ICP's reach is limited by the threshold and the starting pose. Right: raising the threshold helps up to a point, then pairs too many wrong points. Point-to-plane is the better of the two whenever the task is hard.*
 
 On the easy pair (0 to 5) the two measures agree: fitness 0.990, RMSE 5.39 mm, translations within 0.5 mm of each other. Point-to-plane takes 0.3 s against 0.9 s. So point-to-plane is not more accurate when the start is good; it is faster, and it reaches further.
@@ -231,7 +230,7 @@ bedroom = bedroom + new_points
 
 The direction matters: ICP goes from the current image to the previous one, and T maps the current image into the frame of image 0, so the new step multiplies on the right. The result is 39 steps, with a lowest fitness of 0.92 and a median of 0.98; a map of about 51,000 points, 3.1 × 2.1 × 2.2 m; and a camera path of 2.58 m.
 
-![The reconstructed room and the camera path](figures/class5/concept_map.png)
+![The reconstructed room and the camera path](figures/05/concept_map.png)
 *Fig. 6. The map built from 40 frames, with the camera path in red.*
 
 **Tuning the map.** Aligned surfaces fall into the same voxels, so a tighter map has fewer points. With every 20th frame the lowest fitness falls to about 0.49 and the map grows to about 58,000 points. With point-to-point as well, it reaches about 88,000.
@@ -240,11 +239,11 @@ The direction matters: ICP goes from the current image to the previous one, and 
 
 ---
 
-## Weekly Project 5: registration by hand
+## Weekly project 05 (registration by hand)
 
 The project asks for an implementation of global registration. Open3D is used only for loading, downsampling, normals and FPFH, as in Monday's notebooks, and to score the result.
 
-**Feature matching.** `cv2.BFMatcher(cv2.NORM_L2, crossCheck=True)` from [chapter 2](02_feature_detection.md#matching) was used on the FPFH features, which are ordinary 33-value vectors. It keeps pairs that are the best in both directions.
+**Feature matching.** `cv2.BFMatcher(cv2.NORM_L2, crossCheck=True)` from [chapter 2](02-feature-detection.md#matching) was used on the FPFH features, which are ordinary 33-value vectors. It keeps pairs that are the best in both directions.
 
 **RANSAC with Kabsch.** 5,000 iterations of the lecture's algorithm, followed by a recomputation from all the inliers of the best pose.
 
@@ -259,7 +258,7 @@ for i in range(iterations):
         best_count = count
 ```
 
-**Local registration (the first challenge).** `icp` pairs each source point with its nearest target point using `cv2.BFMatcher`, keeps the pairs closer than the threshold, and applies Kabsch, until the RMSE no longer changes. The second challenge, reconstructing the car from images, is not done.
+**Local registration (the first challenge).** `icp` pairs each source point with its nearest target point using `cv2.BFMatcher`, keeps the pairs closer than the threshold, and applies Kabsch, until the RMSE no longer changes. For car reconstruction, compose the pairwise transforms into one frame before merging the clouds.
 
 | Pair | Matches | Inliers | Fitness before | RANSAC fitness, RMSE | After ICP |
 |---|---|---|---|---|---|
@@ -274,7 +273,7 @@ Both runs take about 0.6 s. The hand-written r1 → r2 pose differs from Open3D'
 
 The last column says whether the notebook actually applies the fix.
 
-| Problem | Where | Cause | Fix | Applied in the notebook? |
+| Problem | Where | Cause | Fix | Applied in the example? |
 |---|---|---|---|---|
 | ICP stays near its start (fitness 0.06) | frames 0 and 300 | it pairs only points within the threshold | a better start or a larger threshold | **yes**, exercises B and C |
 | ICP gets worse at a very large threshold (0.16 at 0.5 m) | exercise B | too many wrong pairs | a threshold near the expected motion | **yes**, compared in B |
@@ -303,3 +302,10 @@ The last column says whether the notebook actually applies the fix.
 - **FPFH** describes the local shape with a histogram of angles, independent of the pose. Matches contain many outliers, so RANSAC is essential.
 - **Fitness** measures overlap and **inlier RMSE** the accuracy. Fitness depends on the true overlap, so check a result in another way when possible.
 - **Chaining small ICP steps builds a map**, and its errors accumulate.
+
+## Sources
+
+- **L5** · `34759-PfAS-5-Point_Cloud_Processing.pdf`
+- **Exercises** · Global registration, local registration and reconstruction (Exercises 1 and 2).
+- The supplementary *Cherry on Top* PDF explicitly excludes its content from the exam.
+- The chapter builds on [RANSAC in chapter 2](02-feature-detection.md#fitting-a-model-with-outliers) and the [camera model in chapter 4](04-calibration-and-epipolar.md#camera-model).

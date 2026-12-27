@@ -1,11 +1,9 @@
-# Chapter 6 · Regression, ranging and clustering
+# Chapter 06 - Regression, Ranging and Clustering
 
-**Sources**
-- Class 6 lecture, *3D Point Cloud Processing: Clustering & Regression*: [34759-PfAS-6-Point_Cloud_Processing.pdf](../Class_6_pcp_2/34759-PfAS-6-Point_Cloud_Processing.pdf), cited as **L6 s.N**. The "Cherry on Top" PDF in the same folder is, by its own disclaimer, not part of the exam.
-- [Exercise 1](../Class_6_pcp_2/Exercises_week_6/week6/Exercise1.ipynb) (regression), [Exercise 2](../Class_6_pcp_2/Exercises_week_6/week6/Exercise2.ipynb) (clustering), [Exercise 3](../Class_6_pcp_2/Exercises_week_6/week6/Exercise%203%20-%20Ranging.ipynb) (ranging and RANSAC) and [Weekly Project 6](../Class_6_weekly_project/Weeklyproject6.ipynb).
-- Functions and terms: [reference.md](reference.md).
+[Study book](README.md) · [Functions and terms](reference.md) · [Weekly project 06 notebook](../06-weekly-project-3D-point-cloud-processing-pt2/06-weekly-project-3D-point-cloud-processing-pt2.ipynb)
 
-**Contents**
+## Contents
+
 1. [Overview](#overview)
 2. [Regression](#regression)
 3. [Clustering: k-means](#clustering-k-means)
@@ -14,9 +12,10 @@
 6. [Exercise 1: least squares](#exercise-1-least-squares)
 7. [Exercise 2: clustering a point cloud](#exercise-2-clustering-a-point-cloud)
 8. [Exercise 3: lidar ranging and RANSAC](#exercise-3-lidar-ranging-and-ransac)
-9. [Weekly Project 6: k-means by hand](#weekly-project-6-k-means-by-hand)
+9. [Weekly project 06 (k-means by hand)](#weekly-project-06-k-means-by-hand)
 10. [When it fails](#when-it-fails)
 11. [Key takeaways](#key-takeaways)
+12. [Sources](#sources)
 
 ---
 
@@ -45,7 +44,7 @@ $$\text{MSE} = \frac{1}{N}\sum_{i=1}^{N} (t_i - y_i)^2$$
 
 $$\beta^* = (\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top\mathbf{y}$$
 
-For one input this reduces to β₁ = Cov(x, y) / Var(x) and β₀ = ȳ − β₁x̄, which is the formula of [chapter 2](02_feature_detection.md#fitting-a-model-with-outliers).
+For one input this reduces to β₁ = Cov(x, y) / Var(x) and β₀ = ȳ − β₁x̄, which is the formula of [chapter 2](02-feature-detection.md#fitting-a-model-with-outliers).
 
 **Polynomial regression** (L6 s.15). If the relation is not a straight line, add powers of the inputs as extra columns of X. The model is still linear in β, so the same formula applies. The degree can be found by cross-validation.
 
@@ -53,7 +52,7 @@ For one input this reduces to β₁ = Cov(x, y) / Var(x) and β₀ = ȳ − β�
 
 **On point clouds** (L6 s.16), regression can fit lines, planes and other surfaces. Two things to remember:
 - errors are measured only along the output axis (for example z), so a near-vertical wall fits badly when z is the output;
-- every point counts, so outliers pull the fit. That is why the robust RANSAC of [chapter 2](02_feature_detection.md#fitting-a-model-with-outliers) is often used.
+- every point counts, so outliers pull the fit. That is why the robust RANSAC of [chapter 2](02-feature-detection.md#fitting-a-model-with-outliers) is often used.
 
 ---
 
@@ -71,7 +70,7 @@ It is an iterative process:
 3. recompute each centre as the centroid of its points;
 4. stop if nothing changed, otherwise go to step 2.
 
-![k-means iterations on three groups of points](figures/class6/concept_kmeans_steps.png)
+![k-means iterations on three groups of points](figures/06/concept_kmeans_steps.png)
 *Fig. 1. k-means from a poor start, with two centres in one group. The distortion falls from 1313 to 887 in the first iteration, then settles at 883.*
 
 **How to choose k** (L6 s.23–24):
@@ -103,7 +102,7 @@ The **mean shift vector** points from the centre of a window to the centre of ma
 
 The region whose trajectories all lead to the same mode is its **attraction basin**, and a cluster is all the data points in one basin (L6 s.37).
 
-![Windows climbing to the modes of three groups of points](figures/class6/concept_mean_shift.png)
+![Windows climbing to the modes of three groups of points](figures/06/concept_mean_shift.png)
 *Fig. 2. Mean shift with a Gaussian kernel of bandwidth 1. Six windows started in different places end in the three modes.*
 
 Mean shift needs no k, and clusters can have any shape, but it has to choose the bandwidth, and it is slow because every point runs its own climb. For images, each pixel gets features such as colour, gradients and texture, with one kernel size for features and one for position (L6 s.40). The lecture's feature-space question applies to point clouds as well (L6 s.41). It is not used in the exercises; its implementation is the optional challenge of the weekly project.
@@ -128,7 +127,7 @@ Two core points within ε of each other share a *density edge*, and two points a
 3. for every core point not yet in a cluster, create a new cluster with it and all the points density-connected to it;
 4. assign each border point to one of the clusters of its core points.
 
-![Core, border and noise points with their eps circles](figures/class6/concept_dbscan_types.png)
+![Core, border and noise points with their eps circles](figures/06/concept_dbscan_types.png)
 *Fig. 3. ε = 1 and MinPts = 4: 6 core points, 1 border point and 3 noise points.*
 
 | Pros (L6 s.50) | Cons (L6 s.50) |
@@ -158,12 +157,12 @@ beta = np.linalg.inv(X.T @ X) @ X.T @ Y
 
 The result, y = 2.0032 + 0.3229x, equals `sklearn`'s `LinearRegression` to all printed digits, and also Cov/Var. The data was generated from y = 2 + 0.3x plus noise.
 
-![The data with the OLS and sklearn lines](figures/class6/ex1_a_ols.png)
+![The data with the OLS and sklearn lines](figures/06/ex1_a_ols.png)
 *Fig. 4. OLS and `sklearn` give the same line.*
 
 **B) A plane.** The same formula with one more column, [1, xᵢ, yᵢ], on the 500 points of `spread_points.ply`, gives z = 10.814 + 0.032x + 1.527y, the same as `sklearn`. The RMSE is 1.60: the spread of the points around the plane.
 
-![The point cloud and the fitted plane](figures/class6/ex1_b_plane.png)
+![The point cloud and the fitted plane](figures/06/ex1_b_plane.png)
 *Fig. 5. The fitted plane.*
 
 ---
@@ -185,7 +184,7 @@ The result, y = 2.0032 + 0.3229x, equals `sklearn`'s `LinearRegression` to all p
 
 Only the ratio between the features matters: `xyz + 0.5 n` and `2 xyz + n` are the same problem. No weight segments the faces perfectly with the signed normals, because `estimate_normals` gives a point on a face n or −n arbitrarily.
 
-![The cube clustered with different features](figures/class6/concept_cube_kmeans.png)
+![The cube clustered with different features](figures/06/concept_cube_kmeans.png)
 *Fig. 6. K-means on the cube with different features. Purity changes slightly between runs, because the points are sampled randomly.*
 
 **C) All the shapes.** The six figures are separated in space, so xyz alone is enough: purity 1.000 with k = 6. The template's `create_moebius` is `create_mobius` in this Open3D version. The cells use 10,000 points instead of 100,000.
@@ -215,10 +214,10 @@ None of the clusterings makes sense as objects. K-means forms only compact, conv
 
 `eps` must lie between the distance between neighbouring points of a surface and the distance between separate objects. For the figures that range is wide. In a real scene objects touch the floor, so it hardly exists.
 
-![k-means and DBSCAN on the six figures](figures/class6/concept_shapes.png)
+![k-means and DBSCAN on the six figures](figures/06/concept_shapes.png)
 *Fig. 7. Top view of the figures: k-means with k = 2 and k = 6, and DBSCAN, which finds the six figures without being told how many.*
 
-![The fragment with k-means and DBSCAN labels](figures/class6/concept_fragment.png)
+![The fragment with k-means and DBSCAN labels](figures/06/concept_fragment.png)
 *Fig. 8. Top view of `fragment.ply`: its own colours, k-means, and DBSCAN.*
 
 ---
@@ -236,12 +235,12 @@ x = laser[valid] * np.cos(angles[valid])
 y = laser[valid] * np.sin(angles[valid])
 ```
 
-![The lidar scan as x and y points](figures/class6/ex3_3-1_scan.png)
+![The lidar scan as x and y points](figures/06/ex3_3-1_scan.png)
 *Fig. 9. The scan of a hallway: two walls.*
 
 **3.2 and 3.3: RANSAC.** `linear_model.RANSACRegressor` was used to obtain the line of one wall. By default, its inlier threshold is the median absolute deviation of y, here 1.27 m, which is more than half the hallway. So the default fit accepts about 310 points, not only those on a wall, and its slope of about −0.91 is pulled off.
 
-![The default RANSAC fit and its inliers](figures/class6/ex3_default_fit.png)
+![The default RANSAC fit and its inliers](figures/06/ex3_default_fit.png)
 *Fig. 10. The default threshold accepts far too many points.*
 
 **The second wall.** With `residual_threshold=0.1` the first fit keeps one wall. A second RANSAC on the outliers of the first finds the other.
@@ -253,12 +252,12 @@ y = laser[valid] * np.sin(angles[valid])
 
 The two walls are 0.6° from parallel. The distance between the lines, |c₁ − c₂| / √(1 + m²), gives the hallway's width: 2.26 m.
 
-![The two walls found by RANSAC](figures/class6/ex3_two_walls.png)
+![The two walls found by RANSAC](figures/06/ex3_two_walls.png)
 *Fig. 11. Removing the inliers of the first wall and running RANSAC again finds the second. This sequential method extracts several lines from one scan.*
 
 ---
 
-## Weekly Project 6: k-means by hand
+## Weekly project 06 (k-means by hand)
 
 **The algorithm.** The lecture's four steps, in NumPy. The distance array has one row per point and one column per centre.
 
@@ -285,10 +284,10 @@ for i in range(max_iterations):
 | Distortion | 5999 | 4217 | 2979 | 2326 | **1740** | 1433 | 1214 | 1078 | 954 |
 | Silhouette | 0.569 | 0.474 | 0.533 | 0.522 | **0.534** | 0.472 | 0.479 | 0.482 | 0.421 |
 
-![Distortion and silhouette against k](figures/class6/wp6_choosing_k.png)
+![Distortion and silhouette against k](figures/06/wp6_choosing_k.png)
 *Fig. 12. No sharp elbow in the distortion. The silhouette is highest at k = 2, and from k = 3 on it is highest at k = 6.*
 
-**The result needs judgement.** The highest silhouette is at k = 2, which separates the two rows of figures (Fig. 7). Both that and the six figures are real structure at different scales, so the notebook searches from k = 3. It then finds k = 6, but narrowly: 0.534 against 0.533 for k = 4, so another random sample of points can choose k = 4. The optional mean-shift challenge is not done.
+**The result needs judgement.** The highest silhouette is at k = 2, which separates the two rows of figures (Fig. 7). Both that and the six figures are real structure at different scales, so this example starts the search at k = 3. That lower bound is a modelling choice. It then finds k = 6, but narrowly: 0.534 against 0.533 for k = 4, so another random sample of points can choose k = 4. The optional [mean shift](#clustering-mean-shift) comparison replaces the choice of k with a bandwidth choice.
 
 ---
 
@@ -296,7 +295,7 @@ for i in range(max_iterations):
 
 The last column says whether the notebook actually applies the fix.
 
-| Problem | Where | Cause | Fix | Applied in the notebook? |
+| Problem | Where | Cause | Fix | Applied in the example? |
 |---|---|---|---|---|
 | Clusters span several faces (0.42) | cube, xyz | k-means only forms compact blobs | add normals as features | **yes**, exercises A and B |
 | Opposite faces merged (0.50) | cube, normals | normals are equal up to the sign | add positions; use \|n\| | **yes**, A and B |
@@ -324,3 +323,9 @@ The last column says whether the notebook actually applies the fix.
 - **Mean shift** climbs the density from every point. It needs a bandwidth, not k.
 - **DBSCAN** grows clusters from dense points, finds any shape, marks noise, and needs no k, but depends strongly on ε.
 - **Lidar ranges are polar coordinates.** Remove the "no return" values first. Sequential RANSAC, on the outliers of the previous fit, extracts several lines from one scan.
+
+## Sources
+
+- **L6** · `34759-PfAS-6-Point_Cloud_Processing.pdf`
+- **Exercises** · Regression, clustering and lidar ranging (Exercises 1–3).
+- The supplementary *Cherry on Top* PDF explicitly excludes its content from the exam.

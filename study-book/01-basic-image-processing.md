@@ -1,12 +1,9 @@
-# Chapter 1 · Basic image processing
+# Chapter 01 - Basic Image Processing
 
-**Sources**
-- Lecture 1, *Image Processing*: [34759-PfAS-1-Image_Processing.pdf](../Class_1_basic_processing/34759-PfAS-1-Image_Processing.pdf), cited as **L1 s.N** (slide N = PDF page N).
-- [Exercise 1.ipynb](../Class_1_weekly_project/Exercises_week_1/Exercise%201.ipynb) and [Exercise 2.ipynb](../Class_1_weekly_project/Exercises_week_1/Exercise%202.ipynb). Exercise cells are cited as **cell 1.1**, **cell 4.3**, and so on.
-- Canny edges are taught in the Class 2 lecture (cited as **L2 s.N**); this chapter only uses them.
-- Every function and term used here is listed in [reference.md](reference.md).
+[Study book](README.md) · [Functions and terms](reference.md) · [Weekly project 01 notebook](../01-weekly-project-image-processing/01-weekly-project-image-processing.ipynb)
 
-**Contents**
+## Contents
+
 1. [Overview](#overview)
 2. [Digital images](#digital-images)
 3. [Colour spaces](#colour-spaces)
@@ -19,12 +16,13 @@
 10. [Edges and inpainting](#edges-and-inpainting)
 11. [Exercise 1: image basics](#exercise-1-image-basics)
 12. [Exercise 2: the tutorial pipeline](#exercise-2-the-tutorial-pipeline)
-13. [Task 1: remove the yellow square](#task-1-remove-the-yellow-square)
-14. [Tasks 2 and 3: spheres and the threshold](#tasks-2-and-3-spheres-and-the-threshold)
-15. [Tasks 4 and 5: remove the red and the green sphere](#tasks-4-and-5-remove-the-red-and-the-green-sphere)
-16. [Weekly Project 1](#weekly-project-1)
-17. [When it fails](#when-it-fails)
-18. [Key takeaways](#key-takeaways)
+    - [Task 1: remove the yellow square](#task-1-remove-the-yellow-square)
+    - [Tasks 2 and 3: spheres and the threshold](#tasks-2-and-3-spheres-and-the-threshold)
+    - [Tasks 4 and 5: remove the red and the green sphere](#tasks-4-and-5-remove-the-red-and-the-green-sphere)
+13. [Weekly project 01 (apples and green screen)](#weekly-project-01-apples-and-green-screen)
+14. [When it fails](#when-it-fails)
+15. [Key takeaways](#key-takeaways)
+16. [Sources](#sources)
 
 ---
 
@@ -49,7 +47,7 @@ Image processing is the set of operations applied to an image to change or enhan
 
 **Channels.** A gray image is one matrix, shape `(h, w)`. A colour image is three matrices R(x, y), G(x, y), B(x, y), each with values 0–255, stacked into shape `(h, w, 3)` (L1 s.13–14). The three values of one pixel say how red, green and blue it is.
 
-![The RGB image of jp.png next to its R, G and B channels shown as gray images](figures/class1/concept_channels.png)
+![The RGB image of jp.png next to its R, G and B channels shown as gray images](figures/01/concept_channels.png)
 *Fig. 1. jp.png and its three channels shown as gray images. A channel is bright where that colour component is strong.*
 
 **Coordinates.** NumPy indexes rows first: `image[y, x]`. OpenCV functions that take a point or a size use `(x, y)` and `(width, height)`. The origin is the top-left corner and y grows downwards. In Exercise 1, `image[100, 50]` is the pixel at x = 50, y = 100. The ROI `image[60:160, 320:420]` and `cv2.rectangle(output, (320, 60), (420, 160), ...)` describe the same box.
@@ -58,7 +56,7 @@ Image processing is the set of operations applied to an image to change or enhan
 
 **BGR order.** `cv2.imread` returns the channels in B, G, R order, while Matplotlib expects R, G, B. The tutorials swap them with `b, g, r = cv2.split(bgr_img)` and `image = cv2.merge([r, g, b])`. `cv2.cvtColor(bgr_img, cv2.COLOR_BGR2RGB)` does the same in one call.
 
-![jp.png displayed from the raw BGR array next to the channel-swapped RGB version](figures/class1/concept_bgr_vs_rgb.png)
+![jp.png displayed from the raw BGR array next to the channel-swapped RGB version](figures/01/concept_bgr_vs_rgb.png)
 *Fig. 2. Exercise 1 asks what happens if `bgr_img` is displayed: red and blue are swapped.*
 
 ---
@@ -112,7 +110,7 @@ A positive angle rotates counter-clockwise on screen, so Exercise 1 passes −45
 
 `imutils.rotate_bound` instead enlarges the canvas to w′ = h|sin θ| + w|cos θ| and h′ = h|cos θ| + w|sin θ| (651 × 651 px for jp.png at 45°), and shifts the image to the centre. Its positive angle means clockwise.
 
-![Original, ROI crop, fixed-size resize, warpAffine rotation and rotate_bound rotation of jp.png](figures/class1/concept_geometry.png)
+![Original, ROI crop, fixed-size resize, warpAffine rotation and rotate_bound rotation of jp.png](figures/01/concept_geometry.png)
 *Fig. 3. Crop, fixed-size resize (distorted), rotation on a fixed canvas (corners cut off), rotation on an enlarged canvas.*
 
 **Drawing.** `cv2.rectangle`, `cv2.circle`, `cv2.line` and `cv2.putText` draw directly into the array they receive, which is why the tutorials draw on `output = image.copy()`. A thickness of −1 fills the shape. The colour tuple is written in the array's own channel order. After the swap to RGB, `(0, 0, 255)` is blue, so the tutorial's "red rectangle" and "red line" come out blue. Its "blue circle" `(255, 0, 0)` comes out red.
@@ -172,7 +170,7 @@ $$w(u,v) \propto \exp\!\left(-\frac{u^2+v^2}{2\sigma^2}\right)$$
 
 This answers Exercise 1's question about the kernel size: a larger kernel averages over a larger neighbourhood, so ever larger details (fine texture, then thin edges) disappear.
 
-![Gaussian blur of a jp.png crop with kernel sizes 3, 11 and 31, and a plot of the 1-D kernel weights](figures/class1/concept_gaussian_blur.png)
+![Gaussian blur of a jp.png crop with kernel sizes 3, 11 and 31, and a plot of the 1-D kernel weights](figures/01/concept_gaussian_blur.png)
 *Fig. 4. Gaussian blur with k = 3, 11 and 31, and the 1-D weights OpenCV uses for each k.*
 
 **Sharpening** (L1 s.38–43). Blurring removes the fine detail, so detail = original − blurred. Adding the detail back amplifies it:
@@ -181,7 +179,7 @@ $$\text{sharpened} = F + \alpha\,\big(F - \text{blur}(F)\big)$$
 
 With α = 1 and a 3×3 mean blur this becomes a single kernel: 2 at the centre minus 1/9 everywhere (L1 s.43). The method is also called *unsharp masking*. Compute it in floating point, because `uint8` arithmetic in NumPy wraps around (250 + 10 = 4).
 
-![Original, mean-blurred, detail layer and sharpened versions of a jp.png crop](figures/class1/concept_sharpening.png)
+![Original, mean-blurred, detail layer and sharpened versions of a jp.png crop](figures/01/concept_sharpening.png)
 *Fig. 5. Original, mean filter 5 × 5, the detail layer (mid-gray = 0, lighter = positive, darker = negative), and original + detail.*
 
 **Borders.** Near the edge of the image, part of the kernel falls outside it. The slides fill the outside with zeros; OpenCV's filters reflect the image at the border by default.
@@ -218,7 +216,7 @@ Here ω is the fraction of pixels in the class and σ² is their variance.
 - It keeps step edges sharp, because its output is always one of the input values.
 - It is non-linear: the median of a sum is not the sum of the medians.
 
-![A jp.png crop with salt-and-pepper noise, filtered by mean, Gaussian and median 3x3 filters](figures/class1/concept_mean_vs_median.png)
+![A jp.png crop with salt-and-pepper noise, filtered by mean, Gaussian and median 3x3 filters](figures/01/concept_mean_vs_median.png)
 *Fig. 6. 8 % salt-and-pepper noise. Mean absolute error against the clean image: noisy 10.1, mean 3 × 3 9.7, Gaussian 3 × 3 9.6, median 3 × 3 1.6 gray levels.*
 
 ---
@@ -241,7 +239,7 @@ Opening and closing are idempotent: applying either one a second time changes no
 - n iterations with a 3×3 square equal one pass with a (2n+1) × (2n+1) square, so the tutorial's 5 iterations shrink or grow every object by 5 px on each side.
 - The industry cells build the SE with `cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))` and call `cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)` (or `MORPH_CLOSE`).
 
-![Structuring element and a synthetic mask after erosion, dilation, opening and closing](figures/class1/concept_morphology.png)
+![Structuring element and a synthetic mask after erosion, dilation, opening and closing](figures/01/concept_morphology.png)
 *Fig. 7. A synthetic mask: a square and a disk joined by a 4-px bridge, five 4 × 4 holes and 18 specks of 3 × 3 px. It is processed with a 7 × 7 elliptical SE. The orange line is the outline of the original.*
 
 Measured on Fig. 7:
@@ -256,7 +254,7 @@ Measured on Fig. 7:
 
 **Connected component analysis** (L1 s.59). Each pixel is checked for connectivity with its neighbours. Every group of connected pixels is one *component* and gets one label. Two neighbouring pixels are connected if they have the same (or a similar) value. The neighbourhood is either **4-connectivity** (up, down, left, right) or **8-connectivity** (which adds the four diagonals). The method works on binary, gray and colour images.
 
-![4- and 8-neighbourhoods, and the labels of the same grid under 4- and 8-connectivity](figures/class1/concept_connectivity.png)
+![4- and 8-neighbourhoods, and the labels of the same grid under 4- and 8-connectivity](figures/01/concept_connectivity.png)
 *Fig. 8. The same mask has 5 components with 4-connectivity and 3 with 8-connectivity: pixels that touch only at a corner are joined only in the second case. Numbers are labels; colours follow the object.*
 
 **Contours.** The tutorials find objects with `cv2.findContours`. It follows the border of every region of non-zero pixels (the border-following algorithm of Suzuki and Abe) and returns each border as an array of (x, y) points.
@@ -314,7 +312,7 @@ These two tools appear in the exercises but are not part of Lecture 1.
 
 ## Exercise 1: image basics
 
-[Exercise 1.ipynb](../Class_1_weekly_project/Exercises_week_1/Exercise%201.ipynb) is a guided tour of jp.png (600 × 322 px, 3 channels). It walks through these steps:
+Exercise 1 is a guided tour of jp.png (600 × 322 px, 3 channels). It walks through these steps:
 - read the image and swap BGR → RGB, then print the shape;
 - read one pixel (`image[100, 50]` gives R = 41, G = 49, B = 37);
 - show the channels and crop a ROI;
@@ -337,12 +335,12 @@ The tutorial in Exercise 2 counts the tetris blocks with this pipeline:
 5. **5 iterations of erosion and of dilation**, which shrink and grow the mask by 5 px.
 6. **`bitwise_and` of the image with the mask**, which keeps the objects on a black background.
 
-![The tutorial steps on tetris_blocks.png in a 2x4 grid](figures/class1/ex2_tutorial_tetris.png)
+![The tutorial steps on tetris_blocks.png in a 2x4 grid](figures/01/ex2_tutorial_tetris.png)
 *Fig. 9. The tutorial steps on tetris_blocks.png.*
 
 ---
 
-## Task 1: remove the yellow square
+### Task 1: remove the yellow square
 
 Three methods were used, one cell each.
 
@@ -357,7 +355,7 @@ not_yellow = cv2.threshold(yellow, 127, 255, cv2.THRESH_BINARY_INV)[1]
 mask = cv2.bitwise_and(thresh, not_yellow)                          # foreground AND NOT yellow
 ```
 
-![Cell 1.1: yellow pixels, foreground AND NOT yellow, result](figures/class1/ex2_1-1_yellow_rgb_range.png)
+![Cell 1.1: yellow pixels, foreground AND NOT yellow, result](figures/01/ex2_1-1_yellow_rgb_range.png)
 *Fig. 10. Cell 1.1.*
 
 The flat, evenly lit O-piece falls inside the box: 3,338 of its pixels are selected. Only 26 darker edge pixels (≈ RGB 199, 198, 0) are missed, because their R and G are below 200; they remain as a faint outline.
@@ -373,7 +371,7 @@ for c in cnts:
         cv2.drawContours(mask, [c], -1, 255, -1)      # keep it
 ```
 
-![Cell 1.2: cluster areas written on the image, kept clusters, result](figures/class1/ex2_1-2_yellow_cluster_size.png)
+![Cell 1.2: cluster areas written on the image, kept clusters, result](figures/01/ex2_1-2_yellow_cluster_size.png)
 *Fig. 11. Cell 1.2, with each cluster's area written on it.*
 
 The method works here only because the yellow piece happens to be the smallest; it would fail if another piece had a similar size.
@@ -387,7 +385,7 @@ The method works here only because the yellow piece happens to be the smallest; 
 
 The final mask covers 100 % of the yellow piece.
 
-![Cell 1.3: raw HSV mask, cleaned mask, result, inpainted image](figures/class1/ex2_1-3_yellow_industry.png)
+![Cell 1.3: raw HSV mask, cleaned mask, result, inpainted image](figures/01/ex2_1-3_yellow_industry.png)
 *Fig. 12. Cell 1.3: raw HSV mask, cleaned and grown mask, foreground without the object, inpainted image.*
 
 | | 1.1 RGB range | 1.2 cluster size | 1.3 HSV pipeline |
@@ -400,23 +398,23 @@ The final mask covers 100 % of the yellow piece.
 
 ---
 
-## Tasks 2 and 3: spheres and the threshold
+### Tasks 2 and 3: spheres and the threshold
 
 **Cell 2.1** runs the tutorial unchanged on spheres.png (965 × 955 px). It reports "I found 1 objects!", and two spheres come out dented.
 
-![Cell 2.1: the tutorial steps on spheres.png](figures/class1/ex2_2-1_spheres_tutorial.png)
+![Cell 2.1: the tutorial steps on spheres.png](figures/01/ex2_2-1_spheres_tutorial.png)
 *Fig. 13. Cell 2.1.*
 
 Two separate problems cause this.
 
 **1. The frame.** spheres.png has a 1-px border of gray 219 around the whole image, and every pixel just inside it is 255. Any T above 219 marks the border as foreground. Because the border is a closed ring around everything, `RETR_EXTERNAL` returns only the ring: every sphere lies inside its hole. Cropping one pixel on every side (`image[1:-1, 1:-1]`), or setting the border of the mask to 0, fixes it.
 
-![Contours at T = 245 with and without the 1-px frame](figures/class1/ex2_3-1_border_frame.png)
+![Contours at T = 245 with and without the 1-px frame](figures/01/ex2_3-1_border_frame.png)
 *Fig. 14. At T = 245: one contour with the frame; the nine spheres plus one speck without it.*
 
 **2. The threshold.** The background is pure white (255), but parts of the spheres are almost as bright: highlights reach gray ≈ 250. A faint shadow around each sphere has gray values of 238–254. Fig. 15 shows the histogram and the mask at four values of T. The table lists the measurements, with the frame cropped; "objects" are contours larger than 1,000 px.
 
-![Histogram of spheres.png with Otsu's, the tutorial's and the suggested threshold, and the masks at four thresholds](figures/class1/ex2_3-1_threshold_choice.png)
+![Histogram of spheres.png with Otsu's, the tutorial's and the suggested threshold, and the masks at four thresholds](figures/01/ex2_3-1_threshold_choice.png)
 *Fig. 15. Top: gray-level histogram (log scale) with Otsu's T, the tutorial's T and the suggested T. Bottom: the mask at four thresholds.*
 
 | T | Objects | Contour areas [px] | Small specks | What happens |
@@ -436,19 +434,19 @@ Two separate problems cause this.
 
 ---
 
-## Tasks 4 and 5: remove the red and the green sphere
+### Tasks 4 and 5: remove the red and the green sphere
 
 The "red" sphere is the crimson one (middle row, left); the orange one (bottom right) is a different object. Every sphere cell crops the 1-px frame first. In this section, "sphere" means the filled outline at T = 245: 44,046 px for the red sphere and 44,073 px for the green one. The outline includes a thin ring of shadow.
 
-![OpenCV hue scale with the hue bands of cells 1.3, 4.3 and 5.3, and the median hue of each sphere](figures/class1/ex2_hue_bands.png)
+![OpenCV hue scale with the hue bands of cells 1.3, 4.3 and 5.3, and the median hue of each sphere](figures/01/ex2_hue_bands.png)
 *Fig. 16. The OpenCV hue axis with the bands used in the cells, and the median hue of every coloured sphere: orange 11, yellow 28, green 51, cyan 91, blue 115, violet 143, purple 147, crimson 171. The grey sphere has no hue.*
 
 **Cells 4.1 and 5.1: RGB range (the logic of 1.1).** Per-channel limits were used to obtain the coloured pixels. For red the limits are R > 130, G ≤ 80 and 20 < B ≤ 130; the band on B needs two thresholds. For green they are R ≤ 140, G > 100 and B ≤ 100. The coloured pixels are then subtracted from the foreground, as in 1.1. The box selects 41 % of the red sphere and 63 % of the green one, so a large part of each sphere survives. For red, most of the rest fails on G > 80 (39 % of the sphere) or B > 130 (36 %), which are the lighter part, the highlight and the shadow ring, or on B ≤ 20 (18 %), the darker lower part. Only 3 % fails on R. Widening the box doesn't help: R > 110, G ≤ 110 and 0 < B ≤ 170 reach 64 % of the red sphere, but also 51 % of the orange one.
 
-![Cell 4.1: red pixels, foreground AND NOT red, result](figures/class1/ex2_4-1_red_rgb_range.png)
+![Cell 4.1: red pixels, foreground AND NOT red, result](figures/01/ex2_4-1_red_rgb_range.png)
 *Fig. 17. Cell 4.1.*
 
-![Cell 5.1: green pixels, foreground AND NOT green, result](figures/class1/ex2_5-1_green_rgb_range.png)
+![Cell 5.1: green pixels, foreground AND NOT green, result](figures/01/ex2_5-1_green_rgb_range.png)
 *Fig. 18. Cell 5.1.*
 
 **Why the red sphere is hard.** Its colour is not uniform (Fig. 19).
@@ -458,7 +456,7 @@ The "red" sphere is the crimson one (middle row, left); the orange one (bottom r
 
 A red hue range therefore needs both ends of the H axis, and with both bands 99 % of row b passes. But the orange sphere's hue (median 11) reaches down to the low end as well, so cell 4.3 also has to tell the two spheres apart.
 
-![Red sphere with two profile rows, and R, G, B and H, S, V values along each row](figures/class1/ex2_4_rgb_vs_hsv_profile.png)
+![Red sphere with two profile rows, and R, G, B and H, S, V values along each row](figures/01/ex2_4_rgb_vs_hsv_profile.png)
 *Fig. 19. R, G, B and H, S, V along two rows of the red sphere. Gray shading marks the pixels each rule selects, here with both hue bands of cell 4.3. Row a is crimson (H ≈ 171); row b has H ≈ 0–2, across the wrap.*
 
 **Cells 4.2 and 5.2: the colour inside each object (the logic of 1.2).** All nine spheres are about the same size, so area cannot single one out. A per-object colour count was used instead. Each sphere's outline is drawn filled, the mask from 4.1 (or 5.1) is intersected with it, and its pixels are counted. Objects with more than 1,000 coloured pixels are left out of the final mask.
@@ -471,20 +469,20 @@ if red_area <= red_threshold:
 
 The red sphere holds 18,155 red pixels against at most 151 in any other object; the green sphere holds 27,881 green pixels against at most 40. The decision is made per object, not per pixel, so the whole sphere disappears: its rim, its highlight and its pure-red lower part go with it.
 
-![Cell 4.2: red pixels, kept objects, result](figures/class1/ex2_4-2_red_cluster.png)
+![Cell 4.2: red pixels, kept objects, result](figures/01/ex2_4-2_red_cluster.png)
 *Fig. 20. Cell 4.2.*
 
-![Cell 5.2: green pixels, kept objects, result](figures/class1/ex2_5-2_green_cluster.png)
+![Cell 5.2: green pixels, kept objects, result](figures/01/ex2_5-2_green_cluster.png)
 *Fig. 21. Cell 5.2.*
 
 **Cells 4.3 and 5.3: industry pipeline (the logic of 1.3).** The pipeline is the same as in 1.3, with a 7 × 7 SE and 25 px of growth. The frame is removed by setting the border of the foreground mask to 0.
 - **5.3** uses one band, H 40–65, and a minimum blob size of 5,000 px. The final mask covers 94 % of the green sphere; the missed 6 % are unsaturated shadow pixels, so the sphere is fully removed.
-- **4.3** uses two bands, H 165–179 and H 0–10. The low band also selects the orange sphere as a separate blob, and a size filter can't reject it: it would erase 29,000 px of that sphere. So only the blob with the most crimson pixels is kept. The final mask covers 94 % of the red sphere, again missing only unsaturated shadow pixels, and touches no other sphere. With the crimson band alone it covered 77 %, and a crescent of about 2,800 saturated pixels remained.
+- **4.3** uses two bands, H 165–179 and H 0–10. The low band also selects the orange sphere as a separate blob, and a size filter can't reject it: it would erase 29,326 px of that sphere. So only the blob with the most crimson pixels is kept. The final mask covers 94 % of the red sphere, missing only 2,562 unsaturated shadow pixels, and touches no other sphere. With the crimson band alone it covered 77 %, and a crescent of about 2,800 saturated pixels remained.
 
-![Cell 4.3: raw HSV mask, cleaned mask, result, inpainted image](figures/class1/ex2_4-3_red_industry.png)
+![Cell 4.3: raw HSV mask, cleaned mask, result, inpainted image](figures/01/ex2_4-3_red_industry.png)
 *Fig. 22. Cell 4.3.*
 
-![Cell 5.3: raw HSV mask, cleaned mask, result, inpainted image](figures/class1/ex2_5-3_green_industry.png)
+![Cell 5.3: raw HSV mask, cleaned mask, result, inpainted image](figures/01/ex2_5-3_green_industry.png)
 *Fig. 23. Cell 5.3.*
 
 | | 4.1 / 5.1 RGB range | 4.2 / 5.2 colour count per object | 4.3 / 5.3 HSV pipeline |
@@ -496,11 +494,10 @@ The red sphere holds 18,155 red pixels against at most 151 in any other object; 
 
 ---
 
-## Weekly Project 1
+## Weekly project 01 (apples and green screen)
 
-[Weekly Project.ipynb](../Class_1_weekly_project/Exercises_week_1/Weekly%20Project.ipynb) is the graded group hand-in.
 - **Part 1, appletree.jpg:** segment the apples, count them (the ground truth is 26), recolour one apple, segment the leaves. These tasks use [colour spaces](#colour-spaces) (red apples need both ends of the hue axis), [morphology](#morphology), and [connected components and contours](#connected-components-and-contours) with an area filter for counting. Recolouring is a masked assignment.
-- **Part 2, ittsp.png:** remove the green screen and replace the background, then improve the edge with erosion and dilation. The notebook's part 2 does this:
+- **Part 2, ittsp.png:** remove the green screen and replace the background, then improve the edge with erosion and dilation. The original example used the following mask operations.
   - an HSV range (H 35–85, S ≥ 80, V ≥ 40) selects the screen;
   - `bitwise_not` gives the subject;
   - dilation, erosion and closing (15 iterations each) are compared on the subject mask.
@@ -537,3 +534,9 @@ The red sphere holds 18,155 red pixels against at most 151 in any other object; 
 - **Morphology cleans masks.** Opening removes things smaller than the SE; closing fills holes smaller than the SE. Choose the SE size from the size of the defect.
 - **Group pixels into objects, then decide per object** (area, colour content). A decision per object removes the whole object, including the parts a pixel rule missed.
 - **Removing an object** means intersecting the foreground with NOT(object mask). Inpainting fills the hole from its surroundings instead of leaving it black.
+
+## Sources
+
+- **L1** · `34759-PfAS-1-Image_Processing.pdf`
+- **Exercises** · Image basics and colour segmentation (Exercises 1 and 2).
+- [Chapter 2](02-feature-detection.md#edges) explains Canny edge detection (L2).

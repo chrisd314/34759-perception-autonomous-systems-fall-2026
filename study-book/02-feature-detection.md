@@ -1,11 +1,9 @@
-# Chapter 2 · Edges, features, matching, fitting and optical flow
+# Chapter 02 - Edges, Features, Matching, Fitting and Optical Flow
 
-**Sources**
-- Class 2 lecture: [34759-PAS-3-Lecture-3-2026-v4.pdf](../Class_2_feature_detection_and_description/34759-PAS-3-Lecture-3-2026-v4.pdf). It covers edge detection, feature detection and description, fitting, and deep features and matching. Cited as **L2 s.N** (slide N = PDF page N).
-- [Exercise 1 - Hough transform](../Class_2_feature_detection_and_description/Exercises_week_2/Exercise%201%20-%20Hough%20transform.ipynb), [Exercise 2 - Feature Detection](../Class_2_feature_detection_and_description/Exercises_week_2/Exercise%202%20-%20Feature%20Detection.ipynb), [Exercise 3 - Feature Matching](../Class_2_feature_detection_and_description/Exercises_week_2/Exercise%203%20-%20Feature%20Matching.ipynb), [Exercise 4 - Optical Flow](../Class_2_feature_detection_and_description/Exercises_week_2/Exercise%204%20-%20Optical%20Flow.ipynb), and [Weekly Project 2](../Class_2_weekly_project/Weekly%20Project%202.ipynb).
-- Functions and terms: [reference.md](reference.md). Class 1 material is in [chapter 1](01_basic_image_processing.md).
+[Study book](README.md) · [Functions and terms](reference.md) · [Weekly project 02 notebook](../02-weekly-project-image-features/02-weekly-project-image-features.ipynb)
 
-**Contents**
+## Contents
+
 1. [Overview](#overview)
 2. [Edges](#edges)
 3. [Corners: Harris and Shi-Tomasi](#corners-harris-and-shi-tomasi)
@@ -19,9 +17,10 @@
 11. [Exercise 2: corner detection](#exercise-2-corner-detection)
 12. [Exercise 3: feature matching](#exercise-3-feature-matching)
 13. [Exercise 4: optical flow](#exercise-4-optical-flow)
-14. [Weekly Project 2: robot tracking](#weekly-project-2-robot-tracking)
+14. [Weekly project 02 (robot tracking)](#weekly-project-02-robot-tracking)
 15. [When it fails](#when-it-fails)
 16. [Key takeaways](#key-takeaways)
+17. [Sources](#sources)
 
 ---
 
@@ -66,12 +65,12 @@ Each kernel is a derivative [−1, 0, 1] in one direction multiplied by a smooth
 
 **Derivatives and noise** (L2 s.12). A derivative amplifies noise, because noise changes quickly from pixel to pixel. Smoothing first solves this. Convolution is associative, so smoothing with a Gaussian G and then differentiating equals one filter with the derivative of the Gaussian: (G ∗ f)′ = G′ ∗ f.
 
-![A noisy step, its derivative, and the derivative of the smoothed step](figures/class2/concept_derivative_noise.png)
+![A noisy step, its derivative, and the derivative of the smoothed step](figures/02/concept_derivative_noise.png)
 *Fig. 1. The derivative of a noisy step is noise everywhere. After Gaussian smoothing the edge is one clear peak.*
 
 **Laplacian of Gaussian (LoG)** (L2 s.13). The Laplacian is the sum of the second derivatives, ∇²I = ∂²I/∂x² + ∂²I/∂y². It is zero where the first derivative peaks, so edges are its *zero crossings*. It is isotropic (the same in every direction) and even more sensitive to noise, so it is applied to a smoothed image (LoG). The LoG also responds strongly to blobs of a size matching σ, which [scale space](#scale-space-dog-and-sift) uses.
 
-![Lego image, Sobel x and y, gradient magnitude and Laplacian of Gaussian](figures/class2/concept_gradients.png)
+![Lego image, Sobel x and y, gradient magnitude and Laplacian of Gaussian](figures/02/concept_gradients.png)
 *Fig. 2. Lego.jpg: the Sobel responses (gray = 0, light = positive, dark = negative), the gradient magnitude, and the LoG.*
 
 **Canny edge detector** (L2 s.14–16). Its steps:
@@ -91,7 +90,7 @@ In OpenCV, `cv2.Canny(gray, low, high)` starts at step 2 with 3×3 Sobel derivat
 
 The Gaussian scale decides how much detail exists before the thresholds make the final selection. L2 s.16 asks what happens when both thresholds are lowered: more weak edges and more noise (answer B).
 
-![Canny on the Lego image with thresholds that are too low, useful and too high](figures/class2/concept_canny_thresholds.png)
+![Canny on the Lego image with thresholds that are too low, useful and too high](figures/02/concept_canny_thresholds.png)
 *Fig. 3. Canny on Lego.jpg: 12,643 edge pixels at (5, 20), 5,273 at (50, 150) and 553 at (250, 500).*
 
 ---
@@ -130,7 +129,7 @@ R is large and positive at corners, negative on edges, and small in flat regions
 
 **Shi-Tomasi** (`cv2.goodFeaturesToTrack`, Exercise 2b). Same matrix M, with the score R = min(λ₁, λ₂): a point is a corner only if even its weaker direction changes strongly.
 
-![The lambda1-lambda2 plane with the Harris and the Shi-Tomasi corner regions](figures/class2/concept_harris_regions.png)
+![The lambda1-lambda2 plane with the Harris and the Shi-Tomasi corner regions](figures/02/concept_harris_regions.png)
 *Fig. 4. Where each score accepts a corner in the (λ₁, λ₂) plane. Harris' curved boundary accepts some points with one strong and one moderate direction; Shi-Tomasi's boundary is the square min(λ₁, λ₂) > threshold.*
 
 ---
@@ -150,7 +149,7 @@ $$D(x,y,\sigma) = L(x,y,k\sigma) - L(x,y,\sigma)$$
 
 The DoG approximates the scale-normalised LoG at a fraction of the cost (one subtraction of two images that are already blurred). It responds to blobs whose size matches σ.
 
-![Gaussian blur at increasing sigma and the differences between neighbouring levels](figures/class2/concept_scale_space.png)
+![Gaussian blur at increasing sigma and the differences between neighbouring levels](figures/02/concept_scale_space.png)
 *Fig. 5. A crop of Book.jpg blurred with σ = 1.6 · √2ⁱ, and the DoG between neighbouring levels: each DoG keeps the structures of one size band.*
 
 **SIFT** (Scale-Invariant Feature Transform; Lowe 2004, L2 s.27–33) does detection, description and matching. It is robust to changes in translation, scale, rotation, 3-D viewpoint and illumination (L2 s.28).
@@ -220,7 +219,7 @@ $$\rho = x\cos\theta + y\sin\theta$$
 
 Here ρ is the perpendicular distance from the origin to the line, and θ the angle of that perpendicular with the x-axis. Both are bounded: θ ∈ [0°, 180°) and |ρ| ≤ the image diagonal. (The slide writes x cos θ − y sin θ = ρ, the same line for a y-axis pointing up; OpenCV uses the form above with y pointing down.) A single image point (x, y) is consistent with every line through it, so it votes along a sinusoid in the (θ, ρ) plane. Points on one line produce sinusoids that cross at that line's (θ, ρ).
 
-![Three collinear points, their sinusoids in parameter space, and the accumulator of checkers.png](figures/class2/concept_hough_voting.png)
+![Three collinear points, their sinusoids in parameter space, and the accumulator of checkers.png](figures/02/concept_hough_voting.png)
 *Fig. 6. Left and middle: three points on the line θ = 60°, ρ = 50 and their sinusoids, which cross at (60°, 50). Right: the accumulator of the 34,330 Canny edge pixels of checkers.png. The rings are the 18 lines `cv2.HoughLines` found, all at θ = 0° (vertical grid lines) and θ = 90° (horizontal ones).*
 
 **Circles and higher models** (L2 s.49). A circle (x − a)² + (y − b)² = r² has 3 parameters, so its accumulator is 3-D. The cost grows exponentially with the number of parameters; up to about 4 is advised, and RANSAC handles higher-order models. OpenCV's `cv2.HOUGH_GRADIENT` reduces the work in three steps:
@@ -247,7 +246,7 @@ $$N = \frac{\log(1-p)}{\log(1-w^s)}$$
 
 For p = 0.99 and w = 0.5 this gives 17 iterations for a line (s = 2) and 72 for a homography (s = 4).
 
-![Least squares and RANSAC fits of a line with 25 outliers](figures/class2/concept_ransac_line.png)
+![Least squares and RANSAC fits of a line with 25 outliers](figures/02/concept_ransac_line.png)
 *Fig. 7. 40 points on y = 0.5x + 1 plus 25 outliers. Least squares on all points gives y = 0.30x + 2.35. RANSAC (200 iterations, δ = 0.5), refitted on its 43 inliers, gives y = 0.53x + 0.87.*
 
 **Hough or RANSAC** (L2 s.52). Both look for agreement among measurements that contain outliers.
@@ -282,7 +281,7 @@ M is the Harris matrix. The system is well conditioned only when both eigenvalue
 
 **Showing a flow field.** `cv2.cartToPolar(dx, dy)` gives the length and the direction of every vector. A colour image encodes the direction as hue and the length as brightness.
 
-![Colour wheel: hue gives the direction and brightness the length of a flow vector](figures/class2/concept_flow_colour_key.png)
+![Colour wheel: hue gives the direction and brightness the length of a flow vector](figures/02/concept_flow_colour_key.png)
 *Fig. 8. The colour key used in Exercise 4b and the weekly project. The image y axis points down, so 90° is downwards: right = red, down = yellow-green, left = cyan, up = blue-violet.*
 
 ---
@@ -317,12 +316,12 @@ The message of L2 s.65 and s.68: *learning proposes, geometry verifies*. Better 
 
 The text of the notebook says 1 radian and 150, but the code uses π/180 and 200. The result is 18 lines: the 9 vertical and 9 horizontal grid lines (Fig. 6). Each line comes back as (ρ, θ) and is converted to two drawable points. (x₀, y₀) = (ρ cos θ, ρ sin θ) is the point of the line closest to the origin, and the line runs along (−sin θ, cos θ), so the end points are (x₀ ∓ 1000 sin θ, y₀ ± 1000 cos θ).
 
-![Canny edges and the Hough lines of the checkerboard](figures/class2/ex1_canny_edges.png) ![The detected lines drawn on the checkerboard](figures/class2/ex1_hough_lines.png)
+![Canny edges and the Hough lines of the checkerboard](figures/02/ex1_canny_edges.png) ![The detected lines drawn on the checkerboard](figures/02/ex1_hough_lines.png)
 *Fig. 9. The tutorial's Canny edges (shown with Matplotlib's default colour map) and the 18 detected lines.*
 
 **Exercise: circles.** `cv2.HoughCircles(gray, cv2.HOUGH_GRADIENT, dp=1, minDist=75, param1=100, param2=30, minRadius=30, maxRadius=45)` was used to find the pieces, with the parameters chosen from the geometry of the image. Each piece has a radius of ≈ 37 px, a square is ≈ 104 px, and diagonal neighbours are ≈ 148 px apart. It finds all 24 pieces. Each circle is drawn by converting polar to cartesian coordinates around its centre, x = x₀ + r cos θ and y = y₀ + r sin θ, for 100 angles joined with `cv2.line`.
 
-![The 24 detected pieces drawn on the checkerboard](figures/class2/ex1_hough_circles.png)
+![The 24 detected pieces drawn on the checkerboard](figures/02/ex1_hough_circles.png)
 *Fig. 10. The 24 circles found.*
 
 How the parameters act (measured on this image; the full list is in the notebook):
@@ -341,12 +340,12 @@ How the parameters act (measured on this image; the full list is in the notebook
 
 **2a: Harris on the checkerboard.** The Harris response, `cv2.cornerHarris(gray, 2, 3, 0.04)`, was used to obtain a corner score for every pixel. The pixels above 0.01 × the maximum score form a mask. It is counted with `findContours` and dilated so it can be drawn in red. The result is 79 corner regions, all on the grid lines of the board and none on a piece: a circle's outline never changes direction sharply. The count is the same for every threshold from 0.01 to 0.2.
 
-![Harris corners marked in red on the checkerboard](figures/class2/ex2_2a_harris_checkers.png)
+![Harris corners marked in red on the checkerboard](figures/02/ex2_2a_harris_checkers.png)
 *Fig. 11. Cell 2a.*
 
 **2b and 2c: Shi-Tomasi and Harris on the Lego image.** `cv2.goodFeaturesToTrack(gray, 100, 0.01, 10)` was used to obtain the 100 strongest corners, at least 10 px apart (138 pass the quality level). Harris with the same settings as 2a gives 111 corner regions.
 
-![Harris and Shi-Tomasi corners on the Lego image side by side](figures/class2/ex2_2c_harris_vs_shitomasi.png)
+![Harris and Shi-Tomasi corners on the Lego image side by side](figures/02/ex2_2c_harris_vs_shitomasi.png)
 *Fig. 12. Cell 2c: Harris (left) and Shi-Tomasi (right).*
 
 | | Harris (`cornerHarris`) | Shi-Tomasi (`goodFeaturesToTrack`) |
@@ -363,21 +362,21 @@ How the parameters act (measured on this image; the full list is in the notebook
 
 **Tutorial: SIFT.** SIFT was used to obtain keypoints and 128-value descriptors for Book.jpg (1,849 keypoints) and More_books.jpg (6,535). A brute-force matcher with the L2 norm gives every Book.jpg descriptor its nearest neighbour, so there are 1,849 matches. They are sorted by distance and the best 100 are drawn.
 
-![SIFT keypoints on Book.jpg](figures/class2/ex3_sift_keypoints.png) ![ORB keypoints on Book.jpg](figures/class2/ex3_3-1_orb_keypoints.png)
+![SIFT keypoints on Book.jpg](figures/02/ex3_sift_keypoints.png) ![ORB keypoints on Book.jpg](figures/02/ex3_3-1_orb_keypoints.png)
 *Fig. 13. SIFT keypoints (left) and ORB keypoints (right, cell 3.1) on Book.jpg. The circle size shows the keypoint scale and the radius line its orientation.*
 
 **Cells 3.1–3.3: ORB.** ORB was used the same way (`cv2.ORB_create(nfeatures=500)`, then `detectAndCompute`), with one essential change: the matcher uses `cv2.NORM_HAMMING`. The best 100 and the best 300 matches of both methods are drawn.
 
-![SIFT best 100 matches](figures/class2/ex3_sift_matches_100.png)
+![SIFT best 100 matches](figures/02/ex3_sift_matches_100.png)
 *Fig. 14. SIFT, best 100 matches (tutorial).*
 
-![ORB best 100 matches](figures/class2/ex3_3-2_orb_matches_100.png)
+![ORB best 100 matches](figures/02/ex3_3-2_orb_matches_100.png)
 *Fig. 15. ORB, best 100 matches (cell 3.2).*
 
-![SIFT and ORB best 300 matches](figures/class2/ex3_3-3_matches_300.png)
+![SIFT and ORB best 300 matches](figures/02/ex3_3-3_matches_300.png)
 *Fig. 16. Best 300 matches: SIFT above, ORB below (cell 3.3).*
 
-**Counting the correct matches (measured for this book, not in the notebook).** A homography fitted with RANSAC (5 px) was used to obtain an objective count; homographies are taught in [chapter 4](04_calibration_and_epipolar.md#calibration-with-a-planar-pattern). The book cover is planar, so a correct match must agree with one homography. The table gives the share of inliers among the best n matches.
+**Counting the correct matches (measured for this book, not in the notebook).** A homography fitted with RANSAC (5 px) was used to obtain an objective count; homographies are taught in [chapter 4](04-calibration-and-epipolar.md#calibration-with-a-planar-pattern). The book cover is planar, so a correct match must agree with one homography. The table gives the share of inliers among the best n matches.
 
 | Best n matches | SIFT | ORB, 500 features | ORB, 3000 features |
 |---|---|---|---|
@@ -385,7 +384,7 @@ How the parameters act (measured on this image; the full list is in the notebook
 | 300 | 83 % | 44 % | 58 % |
 | 500 | 82 % | 36 % | 50 % |
 
-![Share of correct matches against the number of best matches for SIFT and ORB](figures/class2/concept_match_quality.png)
+![Share of correct matches against the number of best matches for SIFT and ORB](figures/02/concept_match_quality.png)
 *Fig. 17. Share of the best n matches that agree with the homography.*
 
 **Answer.** SIFT gives the better matches. Its share of correct matches stays above 80 % down to the 500th match, while ORB's falls quickly; this is the difference that appears when more than 100 matches are drawn. ORB is about 14 times faster (0.03 s against 0.42 s for both images on this machine), which is why it is used in real-time systems. Matching ORB with the default L2 norm leaves only 23 % of its best 100 matches correct.
@@ -398,20 +397,20 @@ How the parameters act (measured on this image; the full list is in the notebook
 
 **Cell 4a: only the moving keypoints.** Thresholding the displacement of each tracked point (status 1) was used to separate the moving points. The 12 static points move at most 0.4 px (noise and interpolation), and the 19 moving ones 21–43 px, so `min_motion = 1` px separates them with a wide margin.
 
-![All tracked keypoints with their motion lines](figures/class2/ex4_sparse_all.png)
+![All tracked keypoints with their motion lines](figures/02/ex4_sparse_all.png)
 *Fig. 18. Tutorial: all 31 tracked points, static ones included.*
 
-![Only the keypoints that moved](figures/class2/ex4_4a_sparse_moving.png)
+![Only the keypoints that moved](figures/02/ex4_4a_sparse_moving.png)
 *Fig. 19. Cell 4a: the 19 points that moved more than 1 px.*
 
 **Cells 4b.1 and 4b.2: dense flow.** `cv2.calcOpticalFlowFarneback(gray1, gray2, None, 0.5, 3, 15, 3, 5, 1.5, 0)` was used to obtain a displacement for every pixel; 8.5 % of the pixels move more than 1 px. Two displays were made:
 - a colour image (Fig. 8 is the key), with `max_flow = 40` px at full brightness, because 99 % of the pixels move less than 43 px;
 - arrows on a 25-px grid wherever the flow is longer than 1 px.
 
-![OF2 and the colour-coded dense flow](figures/class2/ex4_4b1_flow_colour.png)
+![OF2 and the colour-coded dense flow](figures/02/ex4_4b1_flow_colour.png)
 *Fig. 20. Cell 4b.1: hue = direction, brightness = length.*
 
-![Dense flow drawn as arrows on OF1](figures/class2/ex4_4b2_flow_arrows.png)
+![Dense flow drawn as arrows on OF1](figures/02/ex4_4b2_flow_arrows.png)
 *Fig. 21. Cell 4b.2: flow vectors every 25 px.*
 
 | Farnebäck parameter | Value | Meaning |
@@ -426,9 +425,9 @@ How the parameters act (measured on this image; the full list is in the notebook
 
 ---
 
-## Weekly Project 2: robot tracking
+## Weekly project 02 (robot tracking)
 
-[Weekly Project 2.ipynb](../Class_2_weekly_project/Weekly%20Project%202.ipynb) tracks the moving robots of Robots.mp4 (1920 × 1080 px, 25 fps, 482 frames). The camera is static.
+The project tracks the moving robots of Robots.mp4 (1920 × 1080 px, 25 fps, 482 frames). The camera is static.
 
 **Sparse.** Exercise 4a's logic, applied frame by frame, was used to track the moving robots:
 - the 200 strongest Shi-Tomasi corners of the previous frame are tracked with pyramidal Lucas–Kanade;
@@ -436,7 +435,7 @@ How the parameters act (measured on this image; the full list is in the notebook
 
 Background corners move less than 0.3 px per frame, robot corners 2–18 px. New corners are detected in every frame, so robots that start moving are picked up. The whole loop takes 37 ms per frame, and a median of 31 corners per frame (maximum 62) is classified as moving.
 
-![Four frames of the sparse tracking](figures/class2/wp2_sparse_frames.png)
+![Four frames of the sparse tracking](figures/02/wp2_sparse_frames.png)
 *Fig. 22. Sparse tracking: green = motion during this frame, red = new position.*
 
 **Dense.** Farnebäck flow on half-size frames was used to obtain a motion value for every pixel. Full size would take ≈ 0.36 s per frame; half size takes ≈ 0.08 s. The flow is shown as a colour image, and the moving robots are outlined with the Class 1 tools:
@@ -447,7 +446,7 @@ Background corners move less than 0.3 px per frame, robot corners 2–18 px. New
 
 The loop takes 79 ms per frame and finds at most 2 moving regions in any frame (median 2): the moving robots.
 
-![Four frames of the dense flow with the moving regions outlined](figures/class2/wp2_dense_frames.png)
+![Four frames of the dense flow with the moving regions outlined](figures/02/wp2_dense_frames.png)
 *Fig. 23. Dense flow: frame with outlined moving regions (left) and flow image (right).*
 
 | | Sparse (Lucas–Kanade on corners) | Dense (Farnebäck) |
@@ -458,7 +457,7 @@ The loop takes 79 ms per frame and finds at most 2 moving regions in any frame (
 | Needs | texture (corners) on the robot | nothing extra, but regions come out wider than the robot because of the averaging window |
 | Errors to expect | noisy points just above the threshold; points lost when a robot turns | small spurious regions (removed by the area filter); robots close together merge |
 
-The optional challenge (following one robot, also in Challenge.mp4) is not implemented. The notebook ends with two ways to do it: nearest region to the previous position, or descriptor matching with ORB or SIFT.
+To follow a single robot in `Challenge.mp4`, choose the nearest region to its previous position or match ORB or SIFT descriptors. Check whether the identity survives a crossing.
 
 ---
 
@@ -500,3 +499,9 @@ The optional challenge (following one robot, also in Challenge.mp4) is not imple
   - The number of RANSAC iterations follows from the inlier ratio and the sample size.
 - **Optical flow assumes brightness constancy and small motion.** Lucas–Kanade solves a 2 × 2 least-squares system per window, which needs corners. Farnebäck gives a dense field. Pyramids handle larger motions.
 - **Learned methods** (SuperPoint, LightGlue, LoFTR, RAFT) improve the measurements; explicit geometry still verifies them.
+
+## Sources
+
+- **L2** · `34759-PAS-3-Lecture-3-2026-v4.pdf`
+- **Exercises** · Hough transform, feature detection, feature matching and optical flow (Exercises 1–4).
+- Class 1 material is in [chapter 1](01-basic-image-processing.md).

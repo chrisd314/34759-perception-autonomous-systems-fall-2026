@@ -1,11 +1,9 @@
-# Chapter 7 · State estimation: histogram and Kalman filters
+# Chapter 07 - State Estimation with Histogram and Kalman Filters
 
-**Sources**
-- Class 7 lecture, *State Estimation: Histogram and Kalman Filters*: [34759-PAS-6-Histogram-and-Kalman-Filters-2026.pdf](../Class_7_state_estimation/34759-PAS-6-Histogram-and-Kalman-Filters-2026.pdf), cited as **L7 s.N**. The optional [filtering playground](../Class_7_state_estimation/filtering-playground.html) in the same folder lets you change these filters interactively.
-- [Exercise 1 - Histogram filter](../Class_7_state_estimation/Exercises%20week%207/Exercise1%20-%20Histogram%20filter.ipynb), [Exercise 2 - Kalman Filter](../Class_7_state_estimation/Exercises%20week%207/Exercise2%20-%20Kalman%20Filter.ipynb) and [Weekly Project 7](../Class_7_weekly_project/Project%20week%207/Project%20week%207.ipynb).
-- Functions and terms: [reference.md](reference.md).
+[Study book](README.md) · [Functions and terms](reference.md) · [Weekly project 07 notebook](../07-weekly-project-state-estimation/07-weekly-project-state-estimation.ipynb)
 
-**Contents**
+## Contents
+
 1. [Overview](#overview)
 2. [The histogram filter](#the-histogram-filter)
 3. [Gaussian beliefs](#gaussian-beliefs)
@@ -15,9 +13,10 @@
 7. [A learned gain: KalmanNet](#a-learned-gain-kalmannet)
 8. [Exercise 1: histogram filter in 2-D](#exercise-1-histogram-filter-in-2-d)
 9. [Exercise 2: Kalman filters](#exercise-2-kalman-filters)
-10. [Weekly Project 7: tracking a ball](#weekly-project-7-tracking-a-ball)
+10. [Weekly project 07 (tracking a ball)](#weekly-project-07-tracking-a-ball)
 11. [When it fails](#when-it-fails)
 12. [Key takeaways](#key-takeaways)
+13. [Sources](#sources)
 
 ---
 
@@ -58,7 +57,7 @@ $$p(x_t = i) = \sum_{j} p(x_t = i \mid x_{t-1} = j, u)\; p(x_{t-1} = j)$$
 
 A known shift only moves the belief (`np.roll`). Uncertain motion also spreads it, which is a convolution with the motion's distribution, such as [0.1, 0.8, 0.1]. Without new measurements, repeated motion spreads the belief until it is uniform.
 
-![The five-cell filter through sensing and moving](figures/class7/concept_histogram_cycle.png)
+![The five-cell filter through sensing and moving](figures/07/concept_histogram_cycle.png)
 *Fig. 1. Sensing concentrates the belief on matching cells, and moving shifts and blurs it. A second measurement that agrees with the motion makes the belief sharper than before.*
 
 **Repeated doors** (L7 s.5). In a corridor with several identical doors, the first "door" measurement gives one peak per door. Only after moving and sensing again do the peaks that don't fit disappear. A histogram can hold those several hypotheses at once.
@@ -86,7 +85,7 @@ The mean is a weighted average, closer to the more certain input. **The posterio
 | Equal uncertainty (s.21) | 10, 4 | 12, 4 | 11, 2 |
 | More precise measurement (s.21) | 10, 8 | 13, 2 | 12.4, 1.6 |
 
-![Gaussian measurement updates and a prediction](figures/class7/concept_gaussians.png)
+![Gaussian measurement updates and a prediction](figures/07/concept_gaussians.png)
 *Fig. 2. Left and middle: the update lands between the inputs, nearer the narrower one, and is narrower than both. Right: a prediction moves the Gaussian and widens it.*
 
 **If the inputs strongly disagree** (L7 s.21), the formula still returns a narrow Gaussian between them, in a place supported by neither. The filter trusts its variances, so it needs a defensible model and calibrated uncertainty (L7 s.33).
@@ -115,7 +114,7 @@ $$x = \begin{bmatrix} p \\ v \end{bmatrix}, \qquad F = \begin{bmatrix} 1 & 1 \\ 
 
 The Kalman posterior is exact for a linear model, a Gaussian initial state and independent Gaussian noises (L7 s.15). The gain balances the two sources: if R is small compared with HP′Hᵀ, K is large and the measurement dominates; if P′ is small, K is small and the prediction dominates.
 
-![The Kalman gain, variance and velocity estimate over the measurements](figures/class7/concept_kalman_gain.png)
+![The Kalman gain, variance and velocity estimate over the measurements](figures/07/concept_kalman_gain.png)
 *Fig. 3. Exercise 2c. The gain starts at about 1 (the prior knows nothing) and falls as the filter gains confidence. The variance falls in the same way, and the velocity estimate, never measured, reaches 1 after two measurements.*
 
 ---
@@ -134,7 +133,7 @@ For the radar's position part, with r = √(p_x² + p_y²):
 
 $$H_J = \begin{bmatrix} p_x / r & p_y / r \\ -p_y / r^2 & p_x / r^2 \end{bmatrix}$$
 
-![The range function and its tangent, and the resulting distributions](figures/class7/concept_ekf.png)
+![The range function and its tangent, and the resulting distributions](figures/07/concept_ekf.png)
 *Fig. 4. Left: near the estimate, the EKF replaces h by its tangent. Right: a Gaussian passed through h is no longer Gaussian, and the tangent gives only an approximation of it.*
 
 **Unscented Kalman filter (UKF).** Pass selected **sigma points** through f and h, and compute the mean and covariance of the results. No Jacobians are needed.
@@ -154,7 +153,7 @@ With repeated doors, one Gaussian can place its mean **between** the plausible l
 
 It needs enough particles in the plausible regions. Check its recovery, its variability across runs and its computation cost (L7 s.32).
 
-![Particles in a corridor with three doors, over three measurements](figures/class7/concept_particles.png)
+![Particles in a corridor with three doors, over three measurements](figures/07/concept_particles.png)
 *Fig. 5. A simulated corridor with three doors. After the first "door" measurement, the particles form one group per door, and their mean (45.6) lies far from the truth (15), between the doors. After two more moves and measurements, 86 % of them are within 5 of the true position.*
 
 ---
@@ -191,7 +190,7 @@ move_uncertainty = [[0, 0.1, 0], [0.1, 0.6, 0.1], [0, 0.1, 0]]
 | sense green, move left | (0, 2) | 0.235 |
 | final belief, after the last move | (0, 1) | 0.173 |
 
-![The 2-D belief after each sensing and each move](figures/class7/ex1_2d_belief.png)
+![The 2-D belief after each sensing and each move](figures/07/ex1_2d_belief.png)
 *Fig. 6. A red measurement says little, because most cells are red. Each green measurement concentrates the belief, because few cells are green. The peak also follows the moves.*
 
 ---
@@ -200,7 +199,7 @@ move_uncertainty = [[0, 0.1, 0], [0.1, 0.6, 0.1], [0, 0.1, 0]]
 
 **2a: the update.** From (4, 40) and (20, 4), the formula gives **(18.55, 3.64)**: close to the more certain input, and narrower than both.
 
-![The two input Gaussians and the updated one](figures/class7/ex2_2a_update.png)
+![The two input Gaussians and the updated one](figures/07/ex2_2a_update.png)
 *Fig. 7. Cell 2a. The new Gaussian (blue) is taller than both inputs.*
 
 **2b: the 1-D filter.** The start is (0, 10000), which means no knowledge, and the filter alternates update and prediction, with measurement variance 4 and motion variance 2. This is also the slide's exercise (L7 s.23).
@@ -215,7 +214,7 @@ move_uncertainty = [[0, 0.1, 0], [0.1, 0.6, 0.1], [0, 0.1, 0]]
 
 The variance settles at a steady state: the same amount is added by motion as is removed by measurement.
 
-![The Gaussians after each update and each prediction](figures/class7/ex2_2b_filter.png)
+![The Gaussians after each update and each prediction](figures/07/ex2_2b_filter.png)
 *Fig. 8. Cell 2b: tall after each measurement (red), lower after each motion (green).*
 
 **2c: position and velocity.** The filter was implemented from the matrix equations, using `np.dot`, `np.linalg.pinv` and `np.transpose`. The template's `predict` has no Q.
@@ -234,16 +233,16 @@ After the 8 measurements it predicts position 9.06 and velocity 1.01, with varia
 
 **2d: 2-D.** Only the matrices change: a 4-element state, F with the 1-D block twice, a 2 × 4 H, R = I, and a 4 × 4 identity. The functions run unchanged. The prediction is x = 8.01, vx = 1.00, y = 4.54, vy = 0.51.
 
-![Measurements, estimates and the next predicted position](figures/class7/ex2_2d_path.png)
+![Measurements, estimates and the next predicted position](figures/07/ex2_2d_path.png)
 *Fig. 9. Cell 2d: the filter follows the noisy measurements along a straight line, and predicts the next position.*
 
 ---
 
-## Weekly Project 7: tracking a ball
+## Weekly project 07 (tracking a ball)
 
 A red ball rolls through a 66-frame video (1920 × 1080 px) and passes behind an obstacle. The task is to detect it, track position, velocity and acceleration with a Kalman filter, and draw the tracked and predicted positions.
 
-**Detector.** The project points to `cv2.HoughCircles`. The ball's radius was measured as about 76–85 px, so the search covers 70–95 px. Its edge is weak, so `param1` must be low (30). That also gives about 4 circles per frame, and false ones in every frame before the ball appears. So a circle is accepted only if its centre pixel is red, a per-channel rule as in [chapter 1](01_basic_image_processing.md#task-1-remove-the-yellow-square). The result is 18 detections and no false ones.
+**Detector.** The project points to `cv2.HoughCircles`. The ball's radius was measured as about 76–85 px, so the search covers 70–95 px. Its edge is weak, so `param1` must be low (30). That also gives about 4 circles per frame, and false ones in every frame before the ball appears. So a circle is accepted only if its centre pixel is red, a per-channel rule as in [chapter 1](01-basic-image-processing.md#task-1-remove-the-yellow-square). The result is 18 detections and no false ones.
 
 **Filter.** A 6-element state, [x, vx, ax, y, vy, ay]ᵀ, with F from x′ = x + v Δt + ½ a Δt² and Δt = 1 frame:
 
@@ -251,10 +250,10 @@ $$F = \begin{bmatrix} 1 & 1 & \tfrac{1}{2} & 0 & 0 & 0 \\ 0 & 1 & 1 & 0 & 0 & 0 
 
 P starts at 1000 × I, and R is 25 × I (a detection error of about 5 px). The filter starts at the first detection. From there it predicts in every frame, and updates only when the ball is found.
 
-![Four frames with detection, estimate and prediction](figures/class7/wp7_frames.png)
+![Four frames with detection, estimate and prediction](figures/07/wp7_frames.png)
 *Fig. 10. Green: detection. Blue dot: estimate. Red dot: prediction for the next frame. In frame 38 the ball is hidden, and the filter continues from its model alone.*
 
-![The path of the ball and the uncertainty over time](figures/class7/wp7_path.png)
+![The path of the ball and the uncertainty over time](figures/07/wp7_path.png)
 *Fig. 11. Left: detections and the estimated path through the gap. Right: the standard deviation of x falls with each detection and grows while there is none.*
 
 | Measure | Result |
@@ -268,7 +267,7 @@ P starts at 1000 × I, and R is 25 × I (a detection error of about 5 px). The f
 - **Starting at the first detection.** Starting from x = 0 instead makes the first update assign a false velocity (the position jump divided by the elapsed frames), and the next prediction is off by more than 1000 px.
 - **No Q.** The exercise's `predict` has no Q, and that is the best choice for this short video, whose motion is close to constant acceleration. The error at reappearance is 46 px without Q, 85 px with Q = 0.1 and 172 px with Q = 1. For a longer video, or a ball that changes direction, Q would be needed.
 
-The optional challenge, tracking several balls, is not done.
+For multiple balls, predict one state per track, assign each detection to at most one track, and use prediction alone when a ball is hidden.
 
 ---
 
@@ -276,7 +275,7 @@ The optional challenge, tracking several balls, is not done.
 
 The last column says whether the notebook actually applies the fix.
 
-| Problem | Where | Cause | Fix | Applied in the notebook? |
+| Problem | Where | Cause | Fix | Applied in the example? |
 |---|---|---|---|---|
 | Belief spreads until uniform | histogram, moving only | motion uncertainty with no measurements | measure regularly | **no**: the tutorial cell shows it on purpose |
 | Probabilities no longer sum to 1 | `sense` | forgot to normalise | divide by the sum | **yes** |
@@ -307,3 +306,8 @@ The last column says whether the notebook actually applies the fix.
 - **EKF:** linearise with Jacobians. **UKF:** propagate sigma points. Both keep one Gaussian.
 - **Particle filter:** weighted samples, for several hypotheses and nonlinear models, at the cost of needing enough particles.
 - **Q and R decide the behaviour.** Measure their effect rather than assume it.
+
+## Sources
+
+- **L7** · `34759-PAS-6-Histogram-and-Kalman-Filters-2026.pdf`
+- **Exercises** · Histogram and Kalman filters (Exercises 1 and 2). The optional `filtering-playground.html` illustrates how their parameters affect the estimates.

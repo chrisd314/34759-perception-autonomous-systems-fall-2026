@@ -1,11 +1,9 @@
-# Chapter 3 · Stereo vision and template matching
+# Chapter 03 - Stereo Vision and Template Matching
 
-**Sources**
-- Class 3 lecture, *Stereo Vision*: [34759-PfAS-3-Stereo_Vision.pdf](../Class_3_multiple_view_geometry_1/34759-PfAS-3-Stereo_Vision.pdf), cited as **L3 s.N** (slide N = PDF page N).
-- [Exercise 1 - Template Matching](../Class_3_multiple_view_geometry_1/Exercise%20week%203/Exercise%201%20-%20Template%20Matching.ipynb), [Exercise 2 - Stereo Block Matching](../Class_3_multiple_view_geometry_1/Exercise%20week%203/Exercise%202%20-%20Stereo%20Block%20Matching.ipynb) and [Weekly Project 3](../Class_3_weekly_project/Weekly%20project/Weekly%20Project%203.ipynb).
-- Functions and terms: [reference.md](reference.md). The chapter uses SIFT from [chapter 2](02_feature_detection.md) to check results.
+[Study book](README.md) · [Functions and terms](reference.md) · [Weekly project 03 notebook](../03-weekly-project-multiple-view-geometry-pt1/03-weekly-project-multiple-view-geometry-pt1.ipynb)
 
-**Contents**
+## Contents
+
 1. [Overview](#overview)
 2. [Camera model and stereo vision](#camera-model-and-stereo-vision)
 3. [Epipolar geometry](#epipolar-geometry)
@@ -16,9 +14,10 @@
 8. [Global matching](#global-matching)
 9. [Exercise 1: template matching](#exercise-1-template-matching)
 10. [Exercise 2: stereo block matching](#exercise-2-stereo-block-matching)
-11. [Weekly Project 3: block matching by hand](#weekly-project-3-block-matching-by-hand)
+11. [Weekly project 03 (block matching by hand)](#weekly-project-03-block-matching-by-hand)
 12. [When it fails](#when-it-fails)
 13. [Key takeaways](#key-takeaways)
+14. [Sources](#sources)
 
 ---
 
@@ -43,7 +42,7 @@ One image loses the depth of the scene: every point along a ray projects onto th
 
 $$x = f\,\frac{X}{Z}, \qquad y = f\,\frac{Y}{Z}$$
 
-Z is lost in this division, which is why one image cannot give depth. [Chapter 4](04_calibration_and_epipolar.md#camera-model) expands this into the full camera matrix.
+Z is lost in this division, which is why one image cannot give depth. [Chapter 4](04-calibration-and-epipolar.md#camera-model) expands this into the full camera matrix.
 
 ---
 
@@ -60,7 +59,7 @@ Suppose a point p is seen in camera 1. The scene point lies somewhere on the ray
 
 All epipolar lines of an image pass through its epipole (L3 s.23), because all epipolar planes contain the baseline.
 
-![Epipolar geometry of two cameras, and the rectified case with horizontal epipolar lines](figures/class3/concept_epipolar_geometry.png)
+![Epipolar geometry of two cameras, and the rectified case with horizontal epipolar lines](figures/03/concept_epipolar_geometry.png)
 *Fig. 1. Left: all possible depths of P along the ray through p project onto one line in camera 2. Right: in a rectified pair the epipolar lines are image rows.*
 
 ---
@@ -69,7 +68,7 @@ All epipolar lines of an image pass through its epipole (L3 s.23), because all e
 
 **Rectification** reprojects both images onto a common plane parallel to the baseline (L3 s.28). The epipolar lines become parallel, and under certain conditions also horizontal. The baseline is then parallel to the image plane and never intersects it, so the epipoles lie at infinity (L3 s.30).
 
-A pixel in row y of the left image now has its match in row y of the right image. The match only has to be searched along one row. How rectification is computed is in [chapter 4](04_calibration_and_epipolar.md#rectification).
+A pixel in row y of the left image now has its match in row y of the right image. The match only has to be searched along one row. How rectification is computed is in [chapter 4](04-calibration-and-epipolar.md#rectification).
 
 ---
 
@@ -86,7 +85,7 @@ Depth is *inversely* proportional to disparity:
 - d = 0 means the point is infinitely far away;
 - the depth error for one pixel of disparity error grows with the square of the distance: ΔZ ≈ Z² Δd / (fB). A larger baseline or focal length gives better depth resolution, but makes matching harder because the two views differ more.
 
-![Top view of the stereo geometry, and depth as a function of disparity](figures/class3/concept_depth_from_disparity.png)
+![Top view of the stereo geometry, and depth as a function of disparity](figures/03/concept_depth_from_disparity.png)
 *Fig. 2. Left: the quantities of Z = fB/d. Right: with f = 375 px and B = 50 mm, one pixel of disparity error is 170 mm of depth at d = 10 px, but only 5 mm at d = 60 px.*
 
 ---
@@ -122,7 +121,7 @@ Matching also assumes that most scene points are visible in both views, and that
 | SSD (sum of squared differences) | Σ (T − I)² | smallest | large differences weigh more |
 | NCC (normalised cross-correlation) | Σ TI / √(Σ T² Σ I²) | largest (≤ 1) | unaffected if all values of a patch are multiplied by a constant |
 
-![SAD, SSD and NCC along the row of the nose](figures/class3/concept_metrics.png)
+![SAD, SSD and NCC along the row of the nose](figures/03/concept_metrics.png)
 *Fig. 3. The three metrics for the nose template along `nose_span.png`. All find column 132. SAD and SSD have a clear minimum; NCC has a peak of 0.9999 on a baseline of about 0.96.*
 
 **Window size** (L3 s.54):
@@ -132,7 +131,7 @@ Matching also assumes that most scene points are visible in both views, and that
 | small | keeps object edges and fine structure | few pixels to compare: noisy, ambiguous |
 | large | more pixels: smooth, reliable in weak texture | spans depth edges, which blurs them; more computation |
 
-![Tsukuba disparity maps for window sizes 3, 7 and 21](figures/class3/concept_window_size.png)
+![Tsukuba disparity maps for window sizes 3, 7 and 21](figures/03/concept_window_size.png)
 *Fig. 4. SAD on the Tsukuba pair. Against the 256 SIFT matches, 66 % are within 1 px at W = 3, 86 % at W = 7 and 94 % at W = 21. SIFT points lie on texture, so this measure cannot see the blurred edges of W = 21 in the image.*
 
 **Good and bad areas** (L3 s.55). Matching works where a window is distinctive: textured regions and corners. It has problems with:
@@ -163,20 +162,20 @@ Template matching looks for a small image inside a larger one, by computing a si
 
 **Cell 1.1, tutorial: the crocodile.** `cv2.matchTemplate(gray_left, template, cv2.TM_CCORR_NORMED)` was used to obtain a similarity map. Each pixel of the map is the score of the template placed with its top-left corner there, so the map has size (1848 − 80 + 1) × (2724 − 236 + 1) = 1769 × 2489. `cv2.minMaxLoc` gives the position of the maximum, 0.9993 at (1523, 613), and a rectangle with the template's size is drawn from there.
 
-![Similarity map of the crocodile template](figures/class3/ex1_similarity_map.png)
+![Similarity map of the crocodile template](figures/03/ex1_similarity_map.png)
 *Fig. 5. The similarity map: the whole map is bright (median 0.90), and the crocodile is its brightest point.*
 
-![The crocodile marked on the play table](figures/class3/ex1_crocodile.png)
+![The crocodile marked on the play table](figures/03/ex1_crocodile.png)
 *Fig. 6. The best match.*
 
 **Cell 1.2: the orange bucket.** The same two steps with `orange_bucket.png`. The file is a colour image, unlike the crocodile, so it must be converted to gray. Using one channel, as the crocodile cell does, puts the best match at (963, 1019) with a score of 0.65, which is wrong. With the conversion, the score is 1.0000 at (2278, 934), because the template was cut out of this image.
 
-![The orange bucket marked on the play table](figures/class3/ex1_1-2_bucket.png)
+![The orange bucket marked on the play table](figures/03/ex1_1-2_bucket.png)
 *Fig. 7. Cell 1.2.*
 
 **Cell 1.3: `TM_SQDIFF`.** The map of squared differences was compared with the normalised correlation. Its best value is the **minimum**, so `min_loc` is used instead of `max_loc`. Both metrics find the same place for both templates.
 
-![TM_CCORR_NORMED and TM_SQDIFF maps side by side](figures/class3/ex1_1-3_metrics.png)
+![TM_CCORR_NORMED and TM_SQDIFF maps side by side](figures/03/ex1_1-3_metrics.png)
 *Fig. 8. Cell 1.3: bright is good on the left, dark is good on the right.*
 
 | Crocodile template | `TM_CCORR_NORMED` | `TM_SQDIFF` |
@@ -204,15 +203,15 @@ Template matching looks for a small image inside a larger one, by computing a si
 
 `compute` returns disparities in 1/16 px (hence the division by 16), and invalid pixels get `minDisparity − 1`.
 
-![Disparity map with the template values and with the tuned values](figures/class3/ex2_2-1_disparity.png)
+![Disparity map with the template values and with the tuned values](figures/03/ex2_2-1_disparity.png)
 *Fig. 9. Cell 2.1. The template values give 71 % valid pixels and 90 % correct points. The tuned values give 54 % valid pixels and 98 % correct points.*
 
-![StereoBM with different block sizes and checks](figures/class3/concept_stereobm_parameters.png)
+![StereoBM with different block sizes and checks](figures/03/concept_stereobm_parameters.png)
 *Fig. 10. The effect of each parameter on the play table. Black pixels are invalid.*
 
 The result is a trade-off: stricter checks leave more holes and fewer errors.
 
-**Cell 2.2: point cloud.** `cv2.reprojectImageTo3D(disparity, Q)` was used to obtain a 3-D point per pixel: [X, Y, Z, W]ᵀ = Q [x, y, d, 1]ᵀ, then a division by W. The template's Q gives (x − w/2)/d, (h/2 − y)/d and −f/d, i.e. Z = fB/d with B = 1. The focal length is only a guess (0.8 w), so the cloud has no real units and can be stretched along the viewing direction. Real values need a calibration ([chapter 4](04_calibration_and_epipolar.md)).
+**Cell 2.2: point cloud.** `cv2.reprojectImageTo3D(disparity, Q)` was used to obtain a 3-D point per pixel: [X, Y, Z, W]ᵀ = Q [x, y, d, 1]ᵀ, then a division by W. The template's Q gives (x − w/2)/d, (h/2 − y)/d and −f/d, i.e. Z = fB/d with B = 1. The focal length is only a guess (0.8 w), so the cloud has no real units and can be stretched along the viewing direction. Real values need a calibration ([chapter 4](04-calibration-and-epipolar.md)).
 
 Three changes were made to the template's export function:
 - the file name is a parameter, so 2.3 doesn't overwrite 2.2;
@@ -221,15 +220,15 @@ Three changes were made to the template's export function:
 
 **Cell 2.3: the storage pair.** The same method with `num_disp = 112`. The SIFT matches here run from about 13 to 106 px, so a search up to 55 px covers only 73 % of them. With 112 the map covers 85 %, with 53 % valid pixels and 98 % of the points correct.
 
-![Disparity map of the storage pair](figures/class3/ex2_2-3_storage.png)
+![Disparity map of the storage pair](figures/03/ex2_2-3_storage.png)
 *Fig. 11. Cell 2.3.*
 
-![3-D views of the two point clouds](figures/class3/concept_point_cloud.png)
+![3-D views of the two point clouds](figures/03/concept_point_cloud.png)
 *Fig. 12. The two exported point clouds, about 40,000 points of each, with their image colours. `out.ply` has 107,922 points and `out_storage.ply` 116,723. The exercise asks to view them in Meshlab, which can also be done with these files.*
 
 ---
 
-## Weekly Project 3: block matching by hand
+## Weekly project 03 (block matching by hand)
 
 The project forbids `cv2.matchTemplate` and `cv2.StereoBM`, so that the algorithm itself is written out.
 
@@ -237,7 +236,7 @@ The project forbids `cv2.matchTemplate` and `cv2.StereoBM`, so that the algorith
 
 **Step 2: the best of three patches.** The candidate with the smallest SAD wins.
 
-![The nose template and three candidates with their SAD](figures/class3/wp3_step2_noses.png)
+![The nose template and three candidates with their SAD](figures/03/wp3_step2_noses.png)
 *Fig. 13. SAD 1361, 119 and 1490: nose2 is the match. With the wrapped values, nose3 would win.*
 
 **Step 3: searching along a row.** The template slides over `nose_span.png` from left to right, and the column with the smallest SAD is kept.
@@ -251,7 +250,7 @@ def find_in_span(template, span):
     return np.argmin(costs), costs
 ```
 
-![The SAD cost along the row](figures/class3/wp3_step3_cost.png)
+![The SAD cost along the row](figures/03/wp3_step3_cost.png)
 *Fig. 14. One clear minimum: 119 at column 132, while the next best columns cost about 300 and the median is about 7200.*
 
 **Challenge: the full disparity map.** A 7 × 7 template around each pixel of the left image was searched in the same rows of the right image, to obtain the disparity of that pixel.
@@ -269,7 +268,7 @@ for y in range(half, h - half):
 
 Only columns up to x are searched, because a point lies further left in the right image. The cost is proportional to pixels × `max_disp`, which is why the search is limited: 106,596 pixels × 65 candidates take about 20 s. SIFT matches of this pair have disparities from about 18 to 45 px, so `max_disp = 64`. With a limit of 20, 36 % of the pixels stop exactly at the limit. Against the SIFT matches, 86 % are within 1 px.
 
-![Tsukuba left image and the disparity map computed by hand](figures/class3/wp3_disparity.png)
+![Tsukuba left image and the disparity map computed by hand](figures/03/wp3_disparity.png)
 *Fig. 15. The hand-written matcher: 7 × 7 windows, SAD, `max_disp` 64.*
 
 ---
@@ -278,7 +277,7 @@ Only columns up to x are searched, because a point lies further left in the righ
 
 The last column says whether the notebook actually applies the fix.
 
-| Problem | Where | Cause | Fix | Applied in the notebook? |
+| Problem | Where | Cause | Fix | Applied in the example? |
 |---|---|---|---|---|
 | Template found in the wrong place (score 0.65) | bucket, using one channel | the template is a colour image | convert it to gray | **yes**, cell 1.2 |
 | Wrong location with `TM_SQDIFF` | cell 1.3 | a low value is the good one | use `min_loc` | **yes**, cell 1.3 |
@@ -307,3 +306,9 @@ The last column says whether the notebook actually applies the fix.
 - **Matching needs texture.** Flat areas, repeated patterns and occlusions fail; checks such as uniqueness and left-right consistency turn wrong values into holes.
 - **Local methods decide each pixel alone. Global methods** minimise a data term plus a smoothness term over a row or the whole image.
 - **Template matching is the same operation without the epipolar restriction**: a score at every position, and the best one wins. Always check whether "best" is the maximum or the minimum of the metric.
+
+## Sources
+
+- **L3** · `34759-PfAS-3-Stereo_Vision.pdf`
+- **Exercises** · Template matching and stereo block matching (Exercises 1 and 2).
+- The chapter uses SIFT from [chapter 2](02-feature-detection.md) to check results.
